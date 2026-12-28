@@ -1,110 +1,681 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vakratunda Kundali Pro - Royal Vedic AI</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; padding-bottom: 85px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vakratunda Kundali PRO - वैदिक ज्योतिष एवं AI</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --bg-card: #131a2a;
+      --bg-light: #f4f6fb;
+      --gold: #f5b942;
+      --gold-dark: #d4961c;
+      --royal-purple: #2b1448;
+      --text-white: #ffffff;
+      --text-muted: #9aa5b8;
+      --text-dark: #1a202c;
+      --border-subtle: rgba(245, 185, 66, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-white); min-height: 100vh; padding-bottom: 85px; }
 
-        .top-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; border-bottom: 2px solid #f59e0b; }
-        .brand-box { display: flex; align-items: center; gap: 10px; }
-        .brand-title { font-size: 16px; font-weight: 800; color: #fde047; display: flex; align-items: center; gap: 6px; }
-        .pro-tag { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 900; }
-        .brand-sub { font-size: 11px; color: #cbd5e1; }
-        .saved-top-btn { background: rgba(251, 191, 36, 0.15); color: #fde047; border: 1px solid #f59e0b; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    /* Top Header */
+    .topbar {
+      background: #0f1524;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; color: var(--gold); }
+    .badge-pro { background: var(--gold); color: #000; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .btn-sm {
+      background: rgba(245, 185, 66, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0b0f19;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.1s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
 
-        .app-page { display: none; animation: fadeIn 0.2s ease-in-out; }
-        .app-page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Page Container */
+    .page { display: none; padding: 16px; max-width: 720px; margin: 0 auto; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .page-top-bar { display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #fff; padding: 14px 16px; border-bottom: 1.5px solid #f59e0b; position: sticky; top: 0; z-index: 10; margin-bottom: 14px; }
-        .page-top-bar h3 { font-size: 16px; color: #fde047; }
-        .back-btn { background: rgba(255, 255, 255, 0.12); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-        .vip-pill { background: #f59e0b; color: #000; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
-        .save-action-btn { background: #16a34a; color: #fff; border: none; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; }
-        .save-action-btn.saved { background: #4b5563; }
+    /* Royal Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #2d124d, #161d33);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(245, 185, 66, 0.2);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .hero-card h2 { font-size: 1.4rem; margin-bottom: 6px; color: #fff; }
+    .hero-card p { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; }
 
-        .quick-nav { display: flex; justify-content: space-around; padding: 16px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; }
-        .nav-item { text-align: center; cursor: pointer; width: 23%; }
-        .icon-circle { width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 6px; }
-        .gold-glow { background: linear-gradient(135deg, #fef08a, #f59e0b); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); }
-        .dark-gold-glow { background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 2px solid #fbbf24; box-shadow: 0 4px 12px rgba(30, 27, 75, 0.35); }
-        .nav-item span { font-size: 12px; font-weight: 700; display: block; color: #1e293b; }
+    /* Form Styling */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .form-card h3 { color: var(--gold); margin-bottom: 14px; font-size: 1.1rem; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid #2a3652;
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--gold); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        .hero-banner { margin: 14px 15px; background: linear-gradient(135deg, #1e1b4b, #0f172a); color: #fff; border-radius: 18px; padding: 18px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #f59e0b; cursor: pointer; }
-        .badge { color: #fde047; font-size: 11px; font-weight: bold; letter-spacing: 0.8px; }
-        .hero-banner h2 { font-size: 15px; margin: 8px 0 14px; font-weight: 500; line-height: 1.4; }
-        .cta-btn { background: linear-gradient(135deg, #fde047, #f59e0b); color: #000; border: none; padding: 9px 18px; border-radius: 20px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    /* Saved Kundli List */
+    .saved-item {
+      background: var(--bg-card);
+      border: 1px solid #26314a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .saved-info h4 { color: var(--gold); font-size: 1rem; margin-bottom: 3px; }
+    .saved-info p { color: var(--text-muted); font-size: 0.82rem; }
+    .saved-actions { display: flex; gap: 6px; }
+    .btn-open { background: var(--gold); color: #000; border: none; padding: 6px 11px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .btn-del { background: #3b1822; color: #ff7b93; border: 1px solid #752739; padding: 6px 9px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
 
-        .card { background: #fff; border-radius: 16px; padding: 16px; margin: 0 15px 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
-        .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .link-btn { background: none; border: none; color: #d97706; font-weight: bold; font-size: 13px; cursor: pointer; }
-        .match-section-title { font-size: 15px; font-weight: bold; color: #b45309; border-bottom: 1px solid #fde68a; padding-bottom: 8px; margin-bottom: 6px; }
+    /* Kundli Chart Display */
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; }
+    .stat-box span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .stat-box strong { font-size: 1.05rem; color: var(--gold); margin-top: 3px; display: block; }
 
-        label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #374151; }
-        input, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; background: #fff; }
-        .row-3 { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
+    /* North Indian Diamond Chart SVG */
+    .chart-box {
+      background: #161e31;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .chart-box h4 { color: var(--gold); margin-bottom: 10px; }
+    svg.kundli-svg { width: 100%; max-width: 340px; height: auto; background: #0f1524; border: 2px solid var(--gold); }
+    .house-num { fill: #f5b942; font-size: 11px; font-weight: bold; }
+    .house-planets { fill: #ffffff; font-size: 11px; font-weight: 600; }
 
-        .primary-btn { width: 100%; background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; margin-top: 18px; cursor: pointer; }
-        .secondary-btn { width: 100%; background: #fff; color: #b45309; border: 1.5px solid #f59e0b; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+    /* Planet Table */
+    .planet-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 12px; overflow: hidden; margin-bottom: 16px; font-size: 0.86rem; }
+    .planet-table th { background: #1f2942; color: var(--gold); text-align: left; padding: 10px; }
+    .planet-table td { padding: 10px; border-bottom: 1px solid #222d47; }
 
-        .premium-profile-card { margin: 0 15px 14px; background: linear-gradient(135deg, #1e1b4b, #311042); color: #fff; padding: 18px; border-radius: 16px; border: 1.5px solid #fbbf24; }
-        .p-badge { display: inline-block; background: rgba(251, 191, 36, 0.2); color: #fde047; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
-        .premium-profile-card h2 { font-size: 20px; margin-bottom: 4px; }
-        .premium-profile-card p { font-size: 13px; color: #fde68a; }
-        .report-text { line-height: 1.75; font-size: 15px; color: #1f2937; }
-        .action-footer-btns { padding: 0 15px; }
+    /* Chat UI */
+    .chat-header-info {
+      background: #172036;
+      border: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-box {
+      height: calc(100vh - 255px);
+      min-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+    .msg { max-width: 85%; padding: 12px 15px; border-radius: 16px; line-height: 1.55; font-size: 0.94rem; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--gold); color: #0b0f19; font-weight: 600; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: #192238; color: #f1f5f9; border: 1px solid #2b3859; border-bottom-left-radius: 4px; }
+    .msg.error { align-self: flex-start; background: #2c151d; color: #ff94a8; border: 1px solid #7f293b; }
 
-        .saved-item-card { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .saved-item-info h4 { font-size: 15px; }
-        .saved-item-info p { font-size: 12px; color: #6b7280; margin-top: 2px; }
-        .saved-item-actions { display: flex; gap: 6px; }
-        .view-btn { background: #f59e0b; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
-        .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-        .empty-msg { font-size: 13px; color: #6b7280; text-align: center; padding: 12px 0; }
+    .chat-input-bar {
+      position: fixed;
+      bottom: 66px;
+      left: 0;
+      right: 0;
+      background: #0f1524;
+      border-top: 1px solid #222d47;
+      padding: 10px 14px;
+      display: none;
+      justify-content: center;
+      z-index: 90;
+    }
+    .chat-input-bar.visible { display: flex; }
+    .chat-input-inner { width: 100%; max-width: 720px; display: flex; gap: 8px; }
+    .chat-input-inner input {
+      flex: 1;
+      background: #192238;
+      border: 1px solid #2e3c5e;
+      color: #fff;
+      padding: 11px 15px;
+      border-radius: 25px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+    .btn-send {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-        .ai-pro-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0b0f19; color: #f8fafc; z-index: 100; display: none; flex-direction: column; }
-        .ai-pro-screen.active { display: flex; }
-        .ai-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #111827; border-bottom: 1px solid #1f2937; }
-        .ai-back-btn { background: #1f2937; color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-        .ai-header-center { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; }
-        .ai-sparkle { color: #fbbf24; font-size: 20px; }
-        .ai-model-badge { background: #f59e0b; color: #000; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-        .ai-clear-btn { background: transparent; color: #9ca3af; border: 1px solid #374151; padding: 5px 10px; border-radius: 14px; font-size: 12px; cursor: pointer; }
+    /* Navagrah Remedy Grid */
+    .planet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .planet-card {
+      background: var(--bg-card);
+      border: 1px solid #293654;
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .planet-card:hover { border-color: var(--gold); background: #1b243b; }
+    .planet-card .icon { font-size: 1.6rem; margin-bottom: 5px; }
+    .planet-card .pname { font-size: 0.9rem; font-weight: 700; color: var(--gold); }
+    .remedy-result {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+    }
 
-        .ai-chat-stream { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-        .ai-welcome-box { text-align: center; margin: auto 0; padding: 20px 10px; }
-        .ai-big-emblem { width: 68px; height: 68px; margin: 0 auto 14px; background: #1e1b4b; border: 2px solid #fbbf24; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fbbf24; }
-        .ai-welcome-box h2 { font-size: 20px; margin-bottom: 8px; color: #fde047; }
-        .ai-welcome-box p { font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 18px; }
-        .prompt-chips { display: flex; flex-direction: column; gap: 8px; }
-        .prompt-chips button { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; padding: 11px 14px; border-radius: 12px; font-size: 13px; text-align: left; cursor: pointer; }
-
-        .ai-user-bubble { align-self: flex-end; background: #f59e0b; color: #000; font-weight: 600; padding: 11px 15px; border-radius: 18px 18px 4px 18px; max-width: 82%; font-size: 14.5px; }
-        .ai-bot-bubble { align-self: flex-start; background: #1f2937; color: #f3f4f6; border: 1px solid #374151; padding: 13px 16px; border-radius: 18px 18px 18px 4px; max-width: 92%; font-size: 14.5px; line-height: 1.65; }
-
-        .ai-input-dock { padding: 12px 14px; background: #111827; border-top: 1px solid #1f2937; display: flex; gap: 10px; align-items: center; }
-        .ai-input-dock input { background: #1f2937; border: 1px solid #374151; color: #fff; border-radius: 24px; padding: 12px 16px; font-size: 15px; }
-        .ai-send-circle { width: 46px; height: 46px; border-radius: 50%; background: #f59e0b; color: #000; border: none; font-size: 18px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
-
-        .section-hint { padding: 0 16px 12px; font-size: 13px; color: #4b5563; }
-        .grah-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 15px 20px; }
-        .grah-card { background: #fff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 14px 8px; text-align: center; position: relative; cursor: pointer; }
-        .grah-card:active { transform: scale(0.97); background: #fffbeb; }
-        .grah-num { position: absolute; top: 8px; left: 8px; background: #0f172a; color: #fde047; font-size: 11px; font-weight: bold; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .grah-icon { font-size: 28px; margin: 6px 0; }
-        .grah-card h4 { font-size: 15px; }
-        .grah-card p { font-size: 11px; color: #6b7280; }
-
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid #e5e7eb; z-index: 20; }
-        .b-nav { background: none; border: none; font-size: 11px; color: #6b7280; cursor: pointer; }
-        .b-nav.active { color: #d97706; font-weight: bold; }
-    </style>
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background: #0f1524;
+      border-top: 1px solid #232f4b;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 6px 14px;
+    }
+    .nav-btn.active { color: var(--gold); font-weight: 700; }
+    .nav-btn span.ico { font-size: 1.3rem; }
+  </style>
 </head>
 <body>
-    <div id="vakratunda-app"></div>
-    <script src="script.js"></script>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🔱 Vakratunda AI</span>
+      <span class="badge-pro">PRO</span>
+    </div>
+    <button class="btn-sm" onclick="switchPage('home')">+ नई कुंडली</button>
+  </header>
+
+  <!-- PAGE 1: HOME & KUNDLI GENERATOR -->
+  <section id="page-home" class="page active">
+    <div class="hero-card">
+      <span class="hero-tag">वैदिक ज्योतिष प्रणाली</span>
+      <h2>अपनी सटीक जन्म कुंडली बनाएं</h2>
+      <p>जन्म विवरण भरें — आपकी कुंडली हमेशा के लिए सुरक्षित (Save) हो जाएगी और आप कभी भी देख व AI से प्रश्न पूछ सकेंगे।</p>
+    </div>
+
+    <div class="form-card">
+      <h3>📝 नया जन्म विवरण दर्ज करें</h3>
+      <form id="kundli-form">
+        <div class="form-group">
+          <label>पूरा नाम (Full Name)</label>
+          <input type="text" id="inp-name" placeholder="उदा. राहुल शर्मा" required />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>जन्म तिथि (Date of Birth)</label>
+            <input type="date" id="inp-dob" required />
+          </div>
+          <div class="form-group">
+            <label>जन्म समय (Birth Time)</label>
+            <input type="time" id="inp-tob" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>जन्म स्थान (शहर / गाँव का नाम)</label>
+          <input type="text" id="inp-place" placeholder="उदा. मुर्तिजापुर, अकोला, मुंबई..." required />
+        </div>
+        <button type="submit" class="btn-primary" id="btn-generate">✨ कुंडली बनाएं और सेव करें</button>
+      </form>
+    </div>
+
+    <div class="form-card">
+      <h3>📂 सुरक्षित की गई कुंडलियां (Saved Kundlis)</h3>
+      <div id="saved-list">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">अभी तक कोई कुंडली सेव नहीं की गई है। ऊपर फॉर्म भरकर अपनी पहली कुंडली बनाएं।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: FULL KUNDLI VIEW -->
+  <section id="page-kundli" class="page">
+    <div id="no-kundli-msg" class="hero-card" style="text-align:center;">
+      <h2>कोई कुंडली चुनी नहीं गई है</h2>
+      <p style="margin: 10px 0;">कृपया पहले Home पेज पर जाकर नई कुंडली बनाएं या अपनी पुरानी सेव की गई कुंडली खोलें।</p>
+      <button class="btn-primary" onclick="switchPage('home')">Home पर जाएं</button>
+    </div>
+
+    <div id="kundli-content" style="display:none;">
+      <div class="hero-card">
+        <span class="hero-tag" id="k-tag">जन्म कुंडली</span>
+        <h2 id="k-title">नाम</h2>
+        <p id="k-subtitle">तिथि • समय • स्थान</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box"><span>लग्न (Ascendant)</span><strong id="k-lagna">-</strong></div>
+        <div class="stat-box"><span>चंद्र राशि (Moon Sign)</span><strong id="k-moon">-</strong></div>
+        <div class="stat-box"><span>सूर्य राशि (Sun Sign)</span><strong id="k-sun">-</strong></div>
+        <div class="stat-box"><span>जन्म नक्षत्र (Nakshatra)</span><strong id="k-nakshatra">-</strong></div>
+      </div>
+
+      <div class="chart-box">
+        <h4>लग्न कुंडली चक्र (North Indian Chart)</h4>
+        <svg class="kundli-svg" viewBox="0 0 360 360" id="lagna-svg"></svg>
+      </div>
+
+      <h3 style="color: var(--gold); margin-bottom: 10px;">🪐 ग्रहों की सटीक स्थिति</h3>
+      <table class="planet-table">
+        <thead>
+          <tr>
+            <th>ग्रह</th>
+            <th>राशि</th>
+            <th>भाव</th>
+            <th>अंश</th>
+            <th>नक्षत्र</th>
+          </tr>
+        </thead>
+        <tbody id="planet-tbody"></tbody>
+      </table>
+
+      <button class="btn-primary" onclick="askAboutActiveKundli()">🤖 इस कुंडली पर Vakratunda AI से फलादेश पूछें</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: AI PRO CHAT -->
+  <section id="page-ai" class="page">
+    <div class="chat-header-info">
+      <span id="active-chat-profile">कुंडली: सामान्य मोड (कोई कुंडली चुनी नहीं)</span>
+      <button class="btn-sm" onclick="clearChat()">नया चैट</button>
+    </div>
+    <div class="chat-box" id="chat-messages">
+      <div class="msg ai">🙏 नमस्कार! मैं **Vakratunda AI** हूँ। आप अपनी कुंडली, करियर, व्यापार, विवाह या किसी भी ग्रह के बारे में मुझसे सीधे प्रश्न पूछ सकते हैं।</div>
+    </div>
+  </section>
+
+  <!-- Chat Input Bar (Visible only on AI Page) -->
+  <div class="chat-input-bar" id="chat-bar">
+    <div class="chat-input-inner">
+      <input type="text" id="chat-input" placeholder="Vakratunda AI से कुछ भी पूछें..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="btn-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: NAVAGRAH REMEDIES (उपाय) -->
+  <section id="page-remedy" class="page">
+    <div class="hero-card">
+      <span class="hero-tag">नवग्रह शांति एवं उपाय</span>
+      <h2>ग्रह चुनें और वैदिक उपाय जानें</h2>
+      <p>किसी भी ग्रह पर क्लिक करें — Vakratunda AI उसके शुभ-अशुभ प्रभाव और सरल उपाय बताएगा।</p>
+    </div>
+
+    <div class="planet-grid">
+      <div class="planet-card" onclick="fetchPlanetRemedy('सूर्य (Sun)')"><div class="icon">☀️</div><div class="pname">1. सूर्य</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('चंद्र (Moon)')"><div class="icon">🌙</div><div class="pname">2. चंद्र</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('मंगल (Mars)')"><div class="icon">🔥</div><div class="pname">3. मंगल</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('बुध (Mercury)')"><div class="icon">🌿</div><div class="pname">4. बुध</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('बृहस्पति (Jupiter)')"><div class="icon">🔱</div><div class="pname">5. गुरु</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('शुक्र (Venus)')"><div class="icon">💎</div><div class="pname">6. शुक्र</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('शनि (Saturn)')"><div class="icon">🪐</div><div class="pname">7. शनि</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('राहु (Rahu)')"><div class="icon">🐉</div><div class="pname">8. राहु</div></div>
+      <div class="planet-card" onclick="fetchPlanetRemedy('केतु (Ketu)')"><div class="icon">☄️</div><div class="pname">9. केतु</div></div>
+    </div>
+
+    <div id="remedy-output" class="remedy-result" style="display:none;"></div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchPage('home')"><span class="ico">🏠</span><span>Home</span></button>
+    <button class="nav-btn" id="nav-kundli" onclick="switchPage('kundli')"><span class="ico">📜</span><span>Kundli</span></button>
+    <button class="nav-btn" id="nav-ai" onclick="switchPage('ai')"><span class="ico">✨</span><span>AI Pro</span></button>
+    <button class="nav-btn" id="nav-remedy" onclick="switchPage('remedy')"><span class="ico">🪔</span><span>उपाय</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'vakratunda_saved_kundlis_v2';
+    let savedKundlis = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let activeKundli = null;
+    let chatHistory = [];
+
+    function switchPage(pageName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + pageName).classList.add('active');
+      document.getElementById('nav-' + pageName).classList.add('active');
+
+      const chatBar = document.getElementById('chat-bar');
+      if (pageName === 'ai') chatBar.classList.add('visible');
+      else chatBar.classList.remove('visible');
+    }
+
+    function renderSavedList() {
+      const container = document.getElementById('saved-list');
+      if (!savedKundlis.length) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">अभी तक कोई कुंडली सेव नहीं की गई है। ऊपर फॉर्म भरकर अपनी पहली कुंडली बनाएं।</p>';
+        return;
+      }
+      container.innerHTML = savedKundlis.map((k, idx) => `
+        <div class="saved-item">
+          <div class="saved-info">
+            <h4>${k.name}</h4>
+            <p>${k.dob} | ${k.tob} | ${k.place}</p>
+            <p style="color:#f5b942;">लग्न: ${k.chart.lagna.rashi} • राशि: ${k.chart.moonRashi}</p>
+          </div>
+          <div class="saved-actions">
+            <button class="btn-open" onclick="openKundli(${idx})">खोलें</button>
+            <button class="btn-del" onclick="deleteKundli(${idx})">हटाएं</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteKundli(idx) {
+      savedKundlis.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedKundlis));
+      renderSavedList();
+    }
+
+    function openKundli(idx) {
+      activeKundli = savedKundlis[idx];
+      displayKundli(activeKundli);
+      switchPage('kundli');
+    }
+
+    async function lookupCoordinates(place) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}&limit=1`);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+        }
+      } catch (e) {}
+      return { lat: 20.73, lon: 77.36 };
+    }
+
+    document.getElementById('kundli-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-generate');
+      btn.disabled = true;
+      btn.textContent = '⏳ ग्रहों की गणना हो रही है...';
+
+      const name = document.getElementById('inp-name').value.trim();
+      const dob = document.getElementById('inp-dob').value;
+      const tob = document.getElementById('inp-tob').value;
+      const place = document.getElementById('inp-place').value.trim();
+
+      try {
+        const coords = await lookupCoordinates(place);
+        const res = await fetch('/api/kundli-connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'generate_kundli',
+            birthDetails: { name, dob, tob, place, lat: coords.lat, lon: coords.lon }
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'कुंडली नहीं बन पाई');
+
+        const newRecord = { id: Date.now(), name, dob, tob, place, lat: coords.lat, lon: coords.lon, chart: data.chart };
+        savedKundlis.unshift(newRecord);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedKundlis));
+        renderSavedList();
+
+        activeKundli = newRecord;
+        displayKundli(newRecord);
+        switchPage('kundli');
+      } catch (err) {
+        alert('त्रुटि: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ कुंडली बनाएं और सेव करें';
+      }
+    });
+
+    function displayKundli(k) {
+      document.getElementById('no-kundli-msg').style.display = 'none';
+      document.getElementById('kundli-content').style.display = 'block';
+
+      document.getElementById('k-title').textContent = k.name + ' की जन्म कुंडली';
+      document.getElementById('k-subtitle').textContent = `जन्म: ${k.dob} | समय: ${k.tob} | स्थान: ${k.place}`;
+      document.getElementById('k-lagna').textContent = k.chart.lagna.rashi;
+      document.getElementById('k-moon').textContent = k.chart.moonRashi;
+      document.getElementById('k-sun').textContent = k.chart.sunRashi;
+      document.getElementById('k-nakshatra').textContent = k.chart.nakshatra;
+
+      document.getElementById('active-chat-profile').textContent = `सक्रिय कुंडली: ${k.name} (${k.chart.lagna.rashi})`;
+
+      const tbody = document.getElementById('planet-tbody');
+      tbody.innerHTML = Object.entries(k.chart.planets).map(([pName, info]) => `
+        <tr>
+          <td><strong>${pName}</strong></td>
+          <td>${info.rashi}</td>
+          <td>${info.house}वाँ भाव</td>
+          <td>${info.degree}</td>
+          <td>${info.nakshatra}</td>
+        </tr>
+      `).join('');
+
+      drawNorthIndianChart(k.chart);
+    }
+
+    function drawNorthIndianChart(chart) {
+      const svg = document.getElementById('lagna-svg');
+      const lagnaIdx = chart.lagna.rashiIndex;
+      const housePlanets = Array.from({ length: 13 }, () => []);
+
+      Object.entries(chart.planets).forEach(([name, info]) => {
+        const shortName = name.split(' ')[0];
+        housePlanets[info.house].push(shortName);
+      });
+
+      const houseCoords = {
+        1:  { rx: 180, ry: 75,  px: 180, py: 105 },
+        2:  { rx: 90,  ry: 35,  px: 90,  py: 55 },
+        3:  { rx: 35,  ry: 85,  px: 38,  py: 105 },
+        4:  { rx: 90,  ry: 175, px: 90,  py: 198 },
+        5:  { rx: 35,  ry: 265, px: 38,  py: 285 },
+        6:  { rx: 90,  ry: 325, px: 90,  py: 342 },
+        7:  { rx: 180, ry: 265, px: 180, py: 290 },
+        8:  { rx: 270, ry: 325, px: 270, py: 342 },
+        9:  { rx: 325, ry: 265, px: 320, py: 285 },
+        10: { rx: 270, ry: 175, px: 270, py: 198 },
+        11: { rx: 325, ry: 85,  px: 320, py: 105 },
+        12: { rx: 270, ry: 35,  px: 270, py: 55 }
+      };
+
+      let labelsHtml = '';
+      for (let h = 1; h <= 12; h++) {
+        const rashiNum = ((lagnaIdx + h - 1) % 12) + 1;
+        const pos = houseCoords[h];
+        const pList = housePlanets[h].join(', ');
+        labelsHtml += `<text x="${pos.rx}" y="${pos.ry}" text-anchor="middle" class="house-num">${rashiNum}</text>`;
+        if (pList) {
+          labelsHtml += `<text x="${pos.px}" y="${pos.py}" text-anchor="middle" class="house-planets">${pList}</text>`;
+        }
+      }
+
+      svg.innerHTML = `
+        <line x1="0" y1="0" x2="360" y2="360" stroke="#f5b942" stroke-width="1.5"/>
+        <line x1="360" y1="0" x2="0" y2="360" stroke="#f5b942" stroke-width="1.5"/>
+        <polygon points="180,0 360,180 180,360 0,180" fill="none" stroke="#f5b942" stroke-width="1.5"/>
+        ${labelsHtml}
+      `;
+    }
+
+    function askAboutActiveKundli() {
+      switchPage('ai');
+      if (activeKundli) {
+        const inp = document.getElementById('chat-input');
+        inp.value = `${activeKundli.name} की कुंडली के अनुसार करियर, व्यापार और धन की स्थिति कैसी रहेगी?`;
+        sendChat();
+      }
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById('chat-messages').innerHTML = '<div class="msg ai">🙏 नया सत्र शुरू हुआ। आप अपना प्रश्न पूछ सकते हैं।</div>';
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      inp.value = '';
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="msg user">${text}</div>`;
+      const loadingId = 'load-' + Date.now();
+      box.innerHTML += `<div class="msg ai" id="${loadingId}">⏳ Vakratunda AI विचार कर रहा है...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch('/api/kundli-connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'chat',
+            message: text,
+            birthDetails: activeKundli,
+            history: chatHistory
+          })
+        });
+        const data = await res.json();
+        const loadEl = document.getElementById(loadingId);
+
+        if (!res.ok || !data.success) {
+          loadEl.className = 'msg error';
+          loadEl.textContent = '⚠️ ' + (data.error || 'सर्वर से जुड़ने में समस्या आ रही है।');
+        } else {
+          loadEl.textContent = data.reply;
+          chatHistory.push({ role: 'user', text });
+          chatHistory.push({ role: 'model', text: data.reply });
+        }
+      } catch (err) {
+        const loadEl = document.getElementById(loadingId);
+        loadEl.className = 'msg error';
+        loadEl.textContent = '⚠️ नेटवर्क त्रुटि: ' + err.message;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function fetchPlanetRemedy(planetName) {
+      const out = document.getElementById('remedy-output');
+      out.style.display = 'block';
+      out.textContent = `⏳ ${planetName} के वैदिक उपाय लोड हो रहे हैं...`;
+
+      try {
+        const res = await fetch('/api/kundli-connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'planet_remedy',
+            planetName,
+            birthDetails: activeKundli
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          out.textContent = '⚠️ ' + (data.error || 'AI से उपाय लोड नहीं हो पाए। कृपया Vercel में GEMINI_API_KEY जांचें।');
+        } else {
+          out.textContent = data.reply;
+        }
+      } catch (err) {
+        out.textContent = '⚠️ सर्वर त्रुटि: ' + err.message;
+      }
+    }
+
+    // Initialize on load
+    renderSavedList();
+    if (savedKundlis.length > 0) {
+      activeKundli = savedKundlis[0];
+      displayKundli(activeKundli);
+    }
+  </script>
 </body>
 </html>
