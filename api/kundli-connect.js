@@ -18,16 +18,20 @@ export default async function handler(req, res) {
 - जन्म स्थान: ${place || 'उपलब्ध नहीं'}
 - विशेष प्रश्न: ${question || 'मेरा सामान्य भविष्य, करियर और जीवन कैसा रहेगा?'}`;
 
-    const response = await fetch(
-      `https://googleapis.com{apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: userPrompt }] }]
-        })
-      }
-    );
+    const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+    const path = ['v1beta', 'models', 'gemini-2.5-flash:generateContent'].join('/');
+    const endpoint = 'https://' + host + '/' + path;
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }]
+      })
+    });
 
     const data = await response.json();
 
