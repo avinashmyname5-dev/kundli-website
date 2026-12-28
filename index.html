@@ -1,1 +1,69 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vakratunda Kundali - Vakratunda AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🕉️ Vakratunda Kundali</h1>
+      <p>आपका व्यक्तिगत वैदिक ज्योतिष और <strong>Vakratunda AI</strong> मार्गदर्शक</p>
+    </header>
 
+    <main>
+      <form id="kundliForm" class="card">
+        <h2>अपनी जन्म कुंडली विवरण भरें</h2>
+        
+        <div class="input-group">
+          <label for="name">पूरा नाम</label>
+          <input type="text" id="name" placeholder="उदा. अविनाश शर्मा" required />
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="dob">जन्म तिथि (Date of Birth)</label>
+            <input type="date" id="dob" required />
+          </div>
+          <div class="input-group">
+            <label for="tob">जन्म समय (Time of Birth)</label>
+            <input type="time" id="tob" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="pob">जन्म स्थान (शहर/गाँव)</label>
+          <input type="text" id="pob" placeholder="उदा. अकोला, महाराष्ट्र" autocomplete="off" required />
+          <ul id="locationSuggestions" class="suggestions"></ul>
+        </div>
+
+        <div class="input-group">
+          <label for="question">Vakratunda AI से अपना प्रश्न पूछें (वैकल्पिक)</label>
+          <textarea id="question" rows="3" placeholder="जैसे: मेरे करियर, विवाह, धन या आने वाले समय के बारे में बताएं..."></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
+      </form>
+
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Vakratunda AI आपके ग्रहों और नक्षत्रों की गणना कर रहा है...</p>
+      </div>
+
+      <section id="resultSection" class="card hidden">
+        <h2>🔮 Vakratunda AI का फलादेश</h2>
+        <div id="kundliSummary" class="summary-box"></div>
+        <div id="aiResponse" class="response-content"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2026 Vakratunda Kundali | Powered by Vakratunda AI</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
