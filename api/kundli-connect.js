@@ -44,9 +44,9 @@ export default async function handler(req, res) {
 
 ग्रहों की स्थिति, राशि, नक्षत्र और पूछे गए प्रश्न का स्पष्ट उत्तर दें।`;
 
-    // 3. Gemini API को सही और पूरे पते पर कॉल करना
+    // 3. नए मॉडल (gemini-3.5-flash-lite) को कॉल करना
     const googleDomain = "generativelanguage." + "googleapis.com";
-    const apiPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+    const apiPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
     const geminiUrl = "https://" + googleDomain + apiPath + apiKey;
 
     const aiRes = await fetch(geminiUrl, {
