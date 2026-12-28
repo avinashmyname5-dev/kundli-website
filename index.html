@@ -4,88 +4,192 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vakratunda Kundali - वैदिक ज्योतिष एवं AI मार्गदर्शक</title>
-  <link rel="stylesheet" href="style.css">
   <style>
-    body { font-family: sans-serif; background: #fff8f0; color: #333; margin: 0; padding: 20px; }
-    .container { max-width: 550px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #ff6f00; }
-    h1 { text-align: center; color: #d84315; margin-bottom: 5px; }
-    .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
-    label { display: block; font-weight: bold; margin-bottom: 6px; color: #444; }
-    input, select, textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
-    .dob-group { display: flex; gap: 8px; margin-bottom: 15px; }
-    .dob-group select, .dob-group input { margin-bottom: 0; }
-    button { width: 100%; padding: 12px; background: #ff6f00; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #e65100; }
-    button:disabled { background: #ccc; }
-    #summary-bar { background: #fff3e0; padding: 10px; border-radius: 6px; font-size: 14px; font-weight: bold; color: #bf360c; margin-top: 20px; display: none; text-align: center; }
-    #result { margin-top: 15px; line-height: 1.6; background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #eee; display: none; }
-    footer { text-align: center; margin-top: 25px; font-size: 13px; color: #777; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #1a0b2e 0%, #3b123b 50%, #1f0a1d 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .header { text-align: center; margin-bottom: 22px; }
+    .header h1 { color: #ffd700; font-size: 1.7rem; margin-bottom: 6px; }
+    .header p { color: #e0c3fc; font-size: 0.92rem; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; color: #ffdf73; font-size: 0.92rem; margin-bottom: 6px; font-weight: 600; }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      background: rgba(15, 5, 25, 0.7);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #ffd700; }
+    textarea { resize: vertical; min-height: 85px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff9800, #ffc107);
+      color: #1a0b2e;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    #result {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(15, 5, 25, 0.85);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      line-height: 1.75;
+      font-size: 0.98rem;
+      color: #f5f5f5;
+    }
+    .meta-bar {
+      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      color: #ffd700;
+      font-size: 0.9rem;
+    }
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #bfa6d6;
+    }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <h1>🕉️ Vakratunda Kundali</h1>
-    <p class="subtitle">आपका व्यक्तिगत वैदिक ज्योतिष और Vakratunda AI मार्गदर्शक</p>
+    <div class="header">
+      <h1>🕉️ Vakratunda Kundali</h1>
+      <p>आपका व्यक्तिगत वैदिक ज्योतिष और Vakratunda AI मार्गदर्शक</p>
+    </div>
 
-    <form id="kundli-form">
-      <label for="name">पूरा नाम</label>
-      <input type="text" id="name" placeholder="अपना नाम लिखें (जैसे: Avinash Lade)" required>
-
-      <label>जन्म तिथि (Date of Birth)</label>
-      <div class="dob-group">
-        <select id="dob-day" required style="flex: 1;">
-          <option value="">दिन</option>
-          <option value="01">1</option><option value="02">2</option><option value="03">3</option>
-          <option value="04">4</option><option value="05">5</option><option value="06">6</option>
-          <option value="07">7</option><option value="08">8</option><option value="09">9</option>
-          <option value="10">10</option><option value="11">11</option><option value="12">12</option>
-          <option value="13">13</option><option value="14">14</option><option value="15">15</option>
-          <option value="16">16</option><option value="17">17</option><option value="18">18</option>
-          <option value="19">19</option><option value="20">20</option><option value="21">21</option>
-          <option value="22">22</option><option value="23">23</option><option value="24">24</option>
-          <option value="25">25</option><option value="26">26</option><option value="27">27</option>
-          <option value="28">28</option><option value="29">29</option><option value="30">30</option>
-          <option value="31">31</option>
-        </select>
-
-        <select id="dob-month" required style="flex: 1.5;">
-          <option value="">महीना</option>
-          <option value="01">जनवरी (Jan)</option>
-          <option value="02">फरवरी (Feb)</option>
-          <option value="03">मार्च (Mar)</option>
-          <option value="04">अप्रैल (Apr)</option>
-          <option value="05">मई (May)</option>
-          <option value="06">जून (Jun)</option>
-          <option value="07">जुलाई (Jul)</option>
-          <option value="08">अगस्त (Aug)</option>
-          <option value="09">सितंबर (Sep)</option>
-          <option value="10">अक्टूबर (Oct)</option>
-          <option value="11">नवंबर (Nov)</option>
-          <option value="12">दिसंबर (Dec)</option>
-        </select>
-
-        <input type="number" id="dob-year" placeholder="साल (2003)" min="1920" max="2026" required style="flex: 1.3;">
+    <form id="kundliForm">
+      <div class="form-group">
+        <label for="name">पूरा नाम</label>
+        <input type="text" id="name" placeholder="उदा. गणेश उपाध्याय">
       </div>
 
-      <label for="tob">जन्म समय (Time of Birth)</label>
-      <input type="time" id="tob" required>
+      <div class="form-group">
+        <label for="dob">जन्म तिथि (Date of Birth)</label>
+        <input type="date" id="dob" required>
+      </div>
 
-      <label for="pob">जन्म स्थान (शहर/गाँव)</label>
-      <input type="text" id="pob" placeholder="जैसे: Murtizapur, Maharashtra" required>
+      <div class="form-group">
+        <label for="tob">जन्म समय (Time of Birth)</label>
+        <input type="time" id="tob" required>
+      </div>
 
-      <label for="question">Vakratunda AI से अपना प्रश्न पूछें</label>
-      <textarea id="question" rows="3" placeholder="अपना सवाल लिखें (जैसे: मेरा करियर और व्यापार कैसा रहेगा?)" required></textarea>
+      <div class="form-group">
+        <label for="pob">जन्म स्थान (शहर/गाँव)</label>
+        <input type="text" id="pob" placeholder="उदा. मुंबई, महाराष्ट्र" required>
+      </div>
 
-      <button type="submit" id="submit-btn">✨ कुंडली विश्लेषण प्राप्त करें</button>
+      <div class="form-group">
+        <label for="question">Vakratunda AI से अपना प्रश्न पूछें (वैकल्पिक)</label>
+        <textarea id="question" placeholder="उदा. अभी मेरी कौन सी महादशा और अंतर्दशा चल रही है और व्यापार कैसा रहेगा?"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
     </form>
 
-    <div id="summary-bar"></div>
     <div id="result"></div>
 
-    <footer>© 2026 Vakratunda Kundali | Powered by Vakratunda AI</footer>
+    <div class="footer">
+      © 2026 Vakratunda Kundali | Powered by Vakratunda AI
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    const form = document.getElementById("kundliForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("result");
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim() || "गणेश उपाध्याय";
+      const dob = document.getElementById("dob").value.trim();
+      const tob = document.getElementById("tob").value.trim();
+      const pob = document.getElementById("pob").value.trim();
+      const question = document.getElementById("question").value.trim();
+
+      if (!dob || !tob || !pob) {
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "❌ कृपया जन्म तिथि, जन्म समय और जन्म स्थान तीनों विवरण भरें।";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "⏳ गणना हो रही है...";
+      resultBox.style.display = "block";
+      resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया 3-5 सेकंड प्रतीक्षा करें...";
+
+      try {
+        const response = await fetch("/api/kundli-connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, dob, tob, pob, question })
+        });
+
+        const rawText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (err) {
+          throw new Error("सर्वर से सही डेटा नहीं मिला: " + rawText.slice(0, 90));
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "सर्वर त्रुटि");
+        }
+
+        const answerText = data.reply || "उत्तर उपलब्ध नहीं है।";
+        const formattedHtml = answerText
+          .replace(/### (.*)/g, "<h3 style='color:#ffd700; margin-top:14px; margin-bottom:6px;'>$1</h3>")
+          .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#ffdf73;'>$1</strong>")
+          .replace(/\n/g, "<br>");
+
+        resultBox.innerHTML = `
+          <div class="meta-bar">
+            <strong>नाम:</strong> ${name} | <strong>जन्म तिथि:</strong> ${dob} | <strong>समय:</strong> ${tob} | <strong>स्थान:</strong> ${pob}
+          </div>
+          <div>${formattedHtml}</div>
+        `;
+      } catch (error) {
+        resultBox.innerHTML = `<span style="color: #ff6b6b;">❌ त्रुटि: ${error.message}</span>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "✨ कुंडली विश्लेषण प्राप्त करें";
+      }
+    });
+  </script>
+
 </body>
 </html>
