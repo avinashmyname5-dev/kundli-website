@@ -10,8 +10,8 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const name = (body.name || "गणेश उपाध्याय").trim();
     const rawDob = (body.dob || "").trim();
-    const tob = (body.tob || body.time || "").trim();
-    const pob = (body.pob || body.place || "मुंबई, महाराष्ट्र").trim();
+    const tob = (body.tob || "").trim();
+    const pob = (body.pob || "मुंबई, महाराष्ट्र").trim();
     const question = (body.question || "मेरी संपूर्ण कुंडली और वर्तमान महादशा-अंतर्दशा का विस्तार से विश्लेषण करें।").trim();
 
     if (!rawDob || !tob || !pob) {
@@ -23,7 +23,6 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Vercel में GEMINI_API_KEY सेट नहीं है।' });
     }
 
-    // 1. तारीख और समय (IST +05:30) को सटीक रूप में बदलना
     const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
     let formattedDob = rawDob;
     let isoDate = "1995-05-15";
@@ -47,7 +46,6 @@ export default async function handler(req, res) {
     }
     const birthDateObj = new Date(`${isoDate}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
 
-    // 2. शहर के निर्देशांक (Latitude / Longitude) निकालना
     const cities = {
       "मुंबई": [19.07, 72.87], "mumbai": [19.07, 72.87], "मुंबई, महाराष्ट्र": [19.07, 72.87],
       "पुणे": [18.52, 73.85], "pune": [18.52, 73.85],
@@ -69,7 +67,7 @@ export default async function handler(req, res) {
         const tid = setTimeout(() => ctrl.abort(), 1500);
         const osmHost = "nominatim." + "openstreetmap.org";
         const geoRes = await fetch(`https://${osmHost}/search?q=${encodeURIComponent(pob)}&format=json&limit=1`, {
-          headers: { 'User-Agent': 'VakratundaKundali/3.0' },
+          headers: { 'User-Agent': 'VakratundaKundali/4.0' },
           signal: ctrl.signal
         });
         clearTimeout(tid);
@@ -80,13 +78,10 @@ export default async function handler(req, res) {
             lon = parseFloat(geoData[0].lon);
           }
         }
-      } catch (e) {
-        // डिफ़ॉल्ट मुंबई निर्देशांक
-      }
+      } catch (e) {}
     }
     if (!lat || !lon) { lat = 19.07; lon = 72.87; }
 
-    // 3. 100% क्रैश-प्रूफ खगोलीय गणना (केवल जांचे-परखे फंक्शनों से)
     const daysJ2000 = (birthDateObj.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
     const ayanamsa = 23.853 + ((daysJ2000 / 365.25) * 0.013969);
     const norm = (d) => ((d % 360) + 360) % 360;
@@ -95,11 +90,9 @@ export default async function handler(req, res) {
     const rashis = ["मेष (Aries)", "वृषभ (Taurus)", "मिथुन (Gemini)", "कर्क (Cancer)", "सिंह (Leo)", "कन्या (Virgo)", "तुला (Libra)", "वृश्चिक (Scorpio)", "धनु (Sagittarius)", "मकर (Capricorn)", "कुंभ (Aquarius)", "मीन (Pisces)"];
     const fmtDeg = (d) => `${rashis[Math.floor(d / 30)]} (${Math.floor(d % 30)}°)`;
 
-    // चंद्र और सूर्य की सटीक स्थिति
     const moonLon = nirayana(Astronomy.Ecliptic(Astronomy.GeoMoon(birthDateObj)).elon);
     const sunLon = nirayana(Astronomy.SunPosition(birthDateObj).elon);
 
-    // लग्न की सटीक गणितीय गणना (GMST सूत्र से - बिना किसी बाहरी क्रैश के)
     const gmstDeg = norm(280.46061837 + 360.98564736629 * daysJ2000);
     const lstRad = norm(gmstDeg + lon) * Math.PI / 180;
     const latRad = lat * Math.PI / 180;
@@ -110,11 +103,9 @@ export default async function handler(req, res) {
     );
     const nirayanaAsc = nirayana(norm(ascRad * 180 / Math.PI));
 
-    // राहु और केतु की सटीक गणना
     const rahuLon = nirayana(norm(125.0445 - (1934.1363 * (daysJ2000 / 36525))));
     const ketuLon = norm(rahuLon + 180);
 
-    // नक्षत्र, चरण और विंशोत्तरी दशा (महादशा + अंतर्दशा)
     const nakList = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वाफाल्गुनी", "उत्तराफाल्गुनी", "हस्त", "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा", "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वभाद्रपद", "उत्तरभाद्रपद", "रेवती"];
     const nakSpan = 360 / 27;
     const nakIdx = Math.floor(moonLon / nakSpan);
@@ -184,7 +175,7 @@ export default async function handler(req, res) {
     }
 
     const reply = aiData.candidates?.[0]?.content?.parts?.[0]?.text || "उत्तर तैयार नहीं हो सका।";
-    return res.status(200).json({ reply, analysis: reply, result: reply });
+    return res.status(200).json({ reply });
   } catch (err) {
     return res.status(500).json({ error: "सर्वर त्रुटि: " + err.message });
   }
