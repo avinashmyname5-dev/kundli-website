@@ -17,29 +17,34 @@
     }
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 215, 0, 0.25);
+      border: 1px solid rgba(255, 215, 0, 0.28);
       border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      padding: 24px 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     .header { text-align: center; margin-bottom: 22px; }
-    .header h1 { color: #ffd700; font-size: 1.7rem; margin-bottom: 6px; }
+    .header h1 { color: #ffd700; font-size: 1.75rem; margin-bottom: 6px; }
     .header p { color: #e0c3fc; font-size: 0.92rem; }
     .form-group { margin-bottom: 16px; }
-    label { display: block; color: #ffdf73; font-size: 0.92rem; margin-bottom: 6px; font-weight: 600; }
-    input, textarea {
+    label { display: block; color: #ffdf73; font-size: 0.94rem; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 215, 0, 0.3);
-      background: rgba(15, 5, 25, 0.7);
+      border: 1px solid rgba(255, 215, 0, 0.32);
+      background: rgba(15, 5, 25, 0.8);
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.98rem;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: #ffd700; }
+    input:focus, select:focus, textarea:focus { border-color: #ffd700; }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr;
+      gap: 8px;
+    }
     textarea { resize: vertical; min-height: 85px; }
     button {
       width: 100%;
@@ -48,10 +53,10 @@
       border-radius: 12px;
       background: linear-gradient(90deg, #ff9800, #ffc107);
       color: #1a0b2e;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 8px;
       transition: transform 0.15s ease;
     }
     button:active { transform: scale(0.98); }
@@ -61,18 +66,19 @@
       margin-top: 22px;
       padding: 18px;
       border-radius: 14px;
-      background: rgba(15, 5, 25, 0.85);
+      background: rgba(15, 5, 25, 0.88);
       border: 1px solid rgba(255, 215, 0, 0.35);
-      line-height: 1.75;
+      line-height: 1.8;
       font-size: 0.98rem;
       color: #f5f5f5;
     }
     .meta-bar {
-      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.35);
       padding-bottom: 10px;
       margin-bottom: 14px;
       color: #ffd700;
       font-size: 0.9rem;
+      line-height: 1.5;
     }
     .footer {
       margin-top: 22px;
@@ -97,13 +103,39 @@
       </div>
 
       <div class="form-group">
-        <label for="dob">जन्म तिथि (Date of Birth)</label>
-        <input type="date" id="dob" required>
+        <label>जन्म तिथि (तारीख / महीना / साल)</label>
+        <div class="row-3">
+          <select id="dobDay" required></select>
+          <select id="dobMonth" required>
+            <option value="01">जनवरी</option>
+            <option value="02">फरवरी</option>
+            <option value="03">मार्च</option>
+            <option value="04">अप्रैल</option>
+            <option value="05">मई</option>
+            <option value="06">जून</option>
+            <option value="07">जुलाई</option>
+            <option value="08" selected>अगस्त</option>
+            <option value="09">सितंबर</option>
+            <option value="10">अक्टूबर</option>
+            <option value="11">नवंबर</option>
+            <option value="12">दिसंबर</option>
+          </select>
+          <select id="dobYear" required></select>
+        </div>
       </div>
 
       <div class="form-group">
-        <label for="tob">जन्म समय (Time of Birth)</label>
-        <input type="time" id="tob" required>
+        <label>जन्म समय (घंटा / मिनट / पहर)</label>
+        <div class="row-3">
+          <select id="tobHour" required></select>
+          <select id="tobMinute" required></select>
+          <select id="tobPeriod" required>
+            <option value="सुबह">सुबह (4 से 11:59)</option>
+            <option value="दोपहर">दोपहर (12 से 3:59)</option>
+            <option value="शाम">शाम (4 से 7:59)</option>
+            <option value="रात">रात (8 से 3:59)</option>
+          </select>
+        </div>
       </div>
 
       <div class="form-group">
@@ -113,7 +145,7 @@
 
       <div class="form-group">
         <label for="question">Vakratunda AI से अपना प्रश्न पूछें (वैकल्पिक)</label>
-        <textarea id="question" placeholder="उदा. अभी मेरी कौन सी महादशा और अंतर्दशा चल रही है और व्यापार कैसा रहेगा?"></textarea>
+        <textarea id="question" placeholder="उदा. अभी मेरी कौन सी महादशा और अंतर्दशा चल रही है और भविष्य कैसा रहेगा?"></textarea>
       </div>
 
       <button type="submit" id="submitBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
@@ -127,6 +159,31 @@
   </div>
 
   <script>
+    // तारीख, साल, घंटा और मिनट के विकल्प अपने आप भरना
+    const daySel = document.getElementById("dobDay");
+    for (let d = 1; d <= 31; d++) {
+      const val = String(d).padStart(2, "0");
+      daySel.innerHTML += `<option value="${val}">${d} तारीख</option>`;
+    }
+
+    const yearSel = document.getElementById("dobYear");
+    for (let y = 2026; y >= 1940; y--) {
+      const sel = y === 2000 ? "selected" : "";
+      yearSel.innerHTML += `<option value="${y}" ${sel}>${y}</option>`;
+    }
+
+    const hourSel = document.getElementById("tobHour");
+    for (let h = 1; h <= 12; h++) {
+      const sel = h === 10 ? "selected" : "";
+      hourSel.innerHTML += `<option value="${h}" ${sel}>${h} बजे</option>`;
+    }
+
+    const minSel = document.getElementById("tobMinute");
+    for (let m = 0; m <= 59; m++) {
+      const val = String(m).padStart(2, "0");
+      minSel.innerHTML += `<option value="${val}">${val} मिनट</option>`;
+    }
+
     const form = document.getElementById("kundliForm");
     const submitBtn = document.getElementById("submitBtn");
     const resultBox = document.getElementById("result");
@@ -135,27 +192,59 @@
       e.preventDefault();
 
       const name = document.getElementById("name").value.trim() || "गणेश उपाध्याय";
-      const dob = document.getElementById("dob").value.trim();
-      const tob = document.getElementById("tob").value.trim();
+      const day = daySel.value;
+      const month = document.getElementById("dobMonth").value;
+      const monthName = document.getElementById("dobMonth").options[document.getElementById("dobMonth").selectedIndex].text;
+      const year = yearSel.value;
+      const dob = `${year}-${month}-${day}`;
+
+      const hour12 = parseInt(hourSel.value, 10);
+      const minute = minSel.value;
+      const period = document.getElementById("tobPeriod").value;
+
+      // सुबह, दोपहर, शाम, रात को सटीक 24-घंटे के समय में बदलना
+      let hour24 = hour12;
+      if (period === "सुबह") {
+        if (hour12 === 12) hour24 = 0; // रात/भोर 12 बजे
+      } else if (period === "दोपहर") {
+        if (hour12 < 12) hour24 = hour12 + 12; // 1 से 3 दोपहर -> 13 से 15
+      } else if (period === "शाम") {
+        if (hour12 < 12) hour24 = hour12 + 12; // 4 से 7 शाम -> 16 से 19
+      } else if (period === "रात") {
+        if (hour12 >= 8 && hour12 < 12) hour24 = hour12 + 12; // रात 8 से 11 -> 20 से 23
+        else if (hour12 === 12) hour24 = 0; // रात 12 -> 00
+        else hour24 = hour12; // रात 1 से 3 -> 01 से 03
+      }
+
+      const tob24 = `${String(hour24).padStart(2, "0")}:${minute}`;
+      const displayTime = `${period} ${hour12}:${minute} बजे`;
+      const displayDob = `${parseInt(day, 10)} ${monthName} ${year}`;
       const pob = document.getElementById("pob").value.trim();
       const question = document.getElementById("question").value.trim();
 
-      if (!dob || !tob || !pob) {
+      if (!pob) {
         resultBox.style.display = "block";
-        resultBox.innerHTML = "❌ कृपया जन्म तिथि, जन्म समय और जन्म स्थान तीनों विवरण भरें।";
+        resultBox.innerHTML = "❌ कृपया अपना जन्म स्थान जरूर भरें।";
         return;
       }
 
       submitBtn.disabled = true;
       submitBtn.innerText = "⏳ गणना हो रही है...";
       resultBox.style.display = "block";
-      resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया 3-5 सेकंड प्रतीक्षा करें...";
+      resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया प्रतीक्षा करें...";
 
       try {
         const response = await fetch("/api/kundli-connect", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, dob, tob, pob, question })
+          body: JSON.stringify({
+            name,
+            dob,
+            tob: tob24,
+            displayTime,
+            pob,
+            question
+          })
         });
 
         const rawText = await response.text();
@@ -163,7 +252,7 @@
         try {
           data = JSON.parse(rawText);
         } catch (err) {
-          throw new Error("सर्वर से सही डेटा नहीं मिला: " + rawText.slice(0, 90));
+          throw new Error("सर्वर से सही डेटा नहीं मिला: " + rawText.slice(0, 80));
         }
 
         if (!response.ok) {
@@ -172,13 +261,14 @@
 
         const answerText = data.reply || "उत्तर उपलब्ध नहीं है।";
         const formattedHtml = answerText
-          .replace(/### (.*)/g, "<h3 style='color:#ffd700; margin-top:14px; margin-bottom:6px;'>$1</h3>")
+          .replace(/### (.*)/g, "<h3 style='color:#ffd700; margin-top:16px; margin-bottom:6px;'>$1</h3>")
           .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#ffdf73;'>$1</strong>")
           .replace(/\n/g, "<br>");
 
         resultBox.innerHTML = `
           <div class="meta-bar">
-            <strong>नाम:</strong> ${name} | <strong>जन्म तिथि:</strong> ${dob} | <strong>समय:</strong> ${tob} | <strong>स्थान:</strong> ${pob}
+            <strong>नाम:</strong> ${name} | <strong>जन्म तिथि:</strong> ${displayDob}<br>
+            <strong>जन्म समय:</strong> ${displayTime} | <strong>स्थान:</strong> ${pob}
           </div>
           <div>${formattedHtml}</div>
         `;
