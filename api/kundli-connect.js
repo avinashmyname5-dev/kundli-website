@@ -4,106 +4,143 @@ export default async function handler(req, res) {
   }
 
   try {
-    // फ्रंटएंड से आने वाले सभी नामों को स्वीकार करना ताकि कुछ भी खाली न रहे
     const body = req.body || {};
     const name = body.name || "जातक";
     const rawDob = body.dob || "";
     const tob = body.tob || body.time || "";
-    const pob = body.pob || body.place || "Murtizapur, Maharashtra";
-    const question = body.question || "मेरी वर्तमान महादशा, अंतर्दशा और भविष्य का संपूर्ण विश्लेषण करें।";
+    const pob = (body.pob || body.place || "Murtizapur").trim();
+    const question = body.question || "मेरी वर्तमान महादशा, अंतर्दशा और भविष्य का संक्षिप्त विश्लेषण करें।";
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(500).json({ error: 'Vercel में GEMINI_API_KEY सेट नहीं है।' });
     }
 
-    // 1. तारीख को साफ़ हिंदी शब्दों में बदलना ताकि AI दिन और महीने में कभी भ्रमित न हो
+    // 1. तारीख को साफ़ हिंदी शब्दों में बदलना
     const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
     let formattedDob = rawDob;
     if (rawDob.includes("-")) {
-      // HTML date input हमेशा YYYY-MM-DD भेजता है (जैसे 2003-08-07)
       const parts = rawDob.split("-");
       if (parts.length === 3) {
-        const year = parts[0];
         const monthIndex = parseInt(parts[1], 10) - 1;
         const day = parseInt(parts[2], 10);
         if (months[monthIndex]) {
-          formattedDob = `${day} ${months[monthIndex]} ${year}`;
+          formattedDob = `${day} ${months[monthIndex]} ${parts[0]}`;
         }
       }
     }
 
-    // 2. आज की असली तारीख निकालना (ताकि 2026 के हिसाब से सही दशा चले)
+    // 2. आज की असली तारीख
     const now = new Date();
     const todayStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 
-    // 3. स्थान के निर्देशांक (Latitude/Longitude) निकालना
-    let lat = "20.73"; // डिफ़ॉल्ट Murtizapur
+    // 3. सुपर-फास्ट लोकेशन कैश (बिना इंटरनेट देरी के तुरंत निर्देशांक)
+    const fastCities = {
+      "murtizapur": { lat: "20.73", lon: "77.36", name: "Murtizapur, Maharashtra" },
+      "murtajapur": { lat: "20.73", lon: "77.36", name: "Murtizapur, Maharashtra" },
+      "akola": { lat: "20.70", lon: "77.00", name: "Akola, Maharashtra" },
+      "amravati": { lat: "20.93", lon: "77.75", name: "Amravati, Maharashtra" },
+      "nagpur": { lat: "21.14", lon: "79.08", name: "Nagpur, Maharashtra" },
+      "mumbai": { lat: "19.07", lon: "72.87", name: "Mumbai, Maharashtra" },
+      "pune": { lat: "18.52", lon: "73.85", name: "Pune, Maharashtra" },
+      "delhi": { lat: "28.70", lon: "77.10", name: "New Delhi, India" }
+    };
+
+    const cityKey = pob.toLowerCase();
+    let lat = "20.73";
     let lon = "77.36";
     let displayPlace = pob;
 
-    try {
-      const osmDomain = "nominatim." + "openstreetmap.org";
-      const geoUrl = "https://" + osmDomain + "/search?q=" + encodeURIComponent(displayPlace) + "&format=json&limit=1";
-      const geoRes = await fetch(geoUrl, {
-        headers: { 'User-Agent': 'VakratundaKundaliApp/1.0' }
-      });
-      if (geoRes.ok) {
-        const geoData = await geoRes.json();
-        if (geoData && geoData.length > 0) {
-          lat = geoData[0].lat;
-          lon = geoData[0].lon;
-          displayPlace = geoData[0].display_name;
+    if (fastCities[cityKey]) {
+      lat = fastCities[cityKey].lat;
+      lon = fastCities[cityKey].lon;
+      displayPlace = fastCities[cityKey].name;
+    } else {
+      // किसी नए शहर के लिए अधिकतम 1.5 सेकंड का तेज़ सर्च (ज़्यादा इंतज़ार नहीं करेगा)
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1500);
+        const osmDomain = "nominatim." + "openstreetmap.org";
+        const geoUrl = "https://" + osmDomain + "/search?q=" + encodeURIComponent(pob) + "&format=json&limit=1";
+        
+        const geoRes = await fetch(geoUrl, {
+          headers: { 'User-Agent': 'VakratundaKundaliApp/1.0' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (geoRes.ok) {
+          const geoData = await geoRes.json();
+          if (geoData && geoData.length > 0) {
+            lat = geoData[0].lat;
+            lon = geoData[0].lon;
+            displayPlace = geoData[0].display_name;
+          }
         }
+      } catch (e) {
+        // अगर 1.5 सेकंड में जवाब न आए तो तुरंत आगे बढ़ें
       }
-    } catch (e) {
-      console.log("Using default coordinates for Murtizapur.");
     }
 
-    // 4. सटीक वैदिक ज्योतिष प्रॉम्प्ट
-    const prompt = `आप भारत के सर्वश्रेष्ठ और अत्यंत ज्ञानी वैदिक ज्योतिषाचार्य 'Vakratunda AI' हैं।
-आज की वर्तमान तारीख: ${todayStr} है। कृपया इसी तारीख के अनुसार जातक की सही वर्तमान आयु और वर्तमान महादशा व अंतर्दशा की गणना करें।
+    // 4. संक्षिप्त और तेज़ वैदिक ज्योतिष प्रॉम्प्ट
+    const prompt = `आप वैदिक ज्योतिषाचार्य 'Vakratunda AI' हैं। आज की तारीख: ${todayStr} है।
+जातक विवरण: नाम: ${name} | जन्म तिथि: ${formattedDob} | समय: ${tob || "अज्ञात"} | स्थान: ${displayPlace} (${lat}, ${lon})
+प्रश्न: "${question}"
 
-जातक का सटीक जन्म विवरण:
-- पूरा नाम: ${name}
-- जन्म तिथि: ${formattedDob} (असली तारीख यही है, दिन और महीने को बिल्कुल न बदलें)
-- जन्म समय: ${tob ? tob : "उपलब्ध नहीं"}
-- जन्म स्थान: ${displayPlace} (अक्षांश: ${lat}, देशांतर: ${lon})
-- जातक का प्रश्न: "${question}"
+सीधे और सटीक बुलेट पॉइंट्स में सरल हिंदी में उत्तर दें (अनावश्यक भूमिका न लिखें):
+1. **मुख्य कुंडली:** सही लग्न राशि, चंद्र राशि और जन्म नक्षत्र।
+2. **वर्तमान दशा (${todayStr} के अनुसार):** अभी चल रही महादशा और अंतर्दशा (कब से कब तक)।
+3. **प्रश्न का सीधा उत्तर:** पूछे गए सवाल का सटीक और व्यावहारिक फल।
+4. **सरल उपाय:** 2 छोटे और असरदार उपाय।`;
 
-निर्देश:
-1. जवाब अत्यंत सरल, स्पष्ट और सम्मानजनक हिंदी में दें।
-2. दिए गए सटीक जन्म समय (${tob}) और जन्म स्थान के आधार पर जातक की सही लग्न राशि, चंद्र राशि (Moon Sign), और जन्म नक्षत्र (चरण सहित) स्पष्ट रूप से बताएं।
-3. विंशोत्तरी दशा पद्धति के अनुसार आज की तारीख (${todayStr}) पर कौन सी महादशा और कौन सी अंतर्दशा (और प्रत्यंतर दशा) चल रही है, उसकी सटीक समय-सीमा (कब से कब तक) लिखें।
-4. जातक के प्रश्न का सीधा, व्यावहारिक और सकारात्मक उत्तर दें।
-5. अंत में 2-3 सरल और असरदार वैदिक उपाय जरूर बताएं।`;
+    // 5. तेज़ मॉडल्स की सूची (सबसे तेज़ मॉडल सबसे पहले)
+    const models = [
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-3-flash-preview"
+    ];
 
-    // 5. Gemini API कॉल
     const googleDomain = "generativelanguage." + "googleapis.com";
-    const apiPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
-    const geminiUrl = "https://" + googleDomain + apiPath + apiKey;
+    let reply = null;
+    let lastError = "";
 
-    const aiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3
+    for (const modelName of models) {
+      try {
+        const apiPath = `/v1beta/models/${modelName}:generateContent?key=`;
+        const geminiUrl = "https://" + googleDomain + apiPath + apiKey;
+
+        const aiRes = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 650
+            }
+          })
+        });
+
+        const aiData = await aiRes.json();
+
+        if (aiRes.ok && aiData.candidates?.[0]?.content?.parts?.[0]?.text) {
+          reply = aiData.candidates[0].content.parts[0].text;
+          break;
+        } else {
+          lastError = aiData.error?.message || `${modelName} व्यस्त है`;
         }
-      })
-    });
-
-    const aiData = await aiRes.json();
-    if (!aiRes.ok) {
-      throw new Error(aiData.error?.message || 'Gemini API से जवाब नहीं मिला');
+      } catch (err) {
+        lastError = err.message;
+      }
     }
 
-    const reply = aiData.candidates?.[0]?.content?.parts?.[0]?.text || "जवाब तैयार नहीं हो सका।";
+    if (!reply) {
+      throw new Error(`सर्वर अभी व्यस्त है (${lastError})। कृपया कुछ सेकंड बाद प्रयास करें।`);
+    }
+
     return res.status(200).json({ reply, analysis: reply, result: reply });
 
   } catch (error) {
-    console.error("Server Error:", error);
-    return res.status(500).json({ error: `तकनीकी त्रुटि: ${error.message}` });
+    return res.status(500).json({ error: error.message });
   }
 }
