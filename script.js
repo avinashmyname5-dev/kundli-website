@@ -1,77 +1,108 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.querySelector('form');
-  const submitBtn = document.querySelector('button[type="submit"], button');
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("form");
+  const button = document.querySelector("button");
+  
+  // रिजल्ट दिखाने के लिए कंटेनर खोजना या बनाना
+  let resultBox = document.getElementById("result") || document.getElementById("output") || document.querySelector(".result-box");
+  if (!resultBox) {
+    resultBox = document.createElement("div");
+    resultBox.id = "result";
+    resultBox.style.marginTop = "20px";
+    resultBox.style.padding = "18px";
+    resultBox.style.borderRadius = "12px";
+    resultBox.style.background = "rgba(255, 255, 255, 0.08)";
+    resultBox.style.lineHeight = "1.7";
+    resultBox.style.whiteSpace = "pre-wrap";
+    (form || button.parentElement).after(resultBox);
+  }
 
-  async function handleKundliSubmit(e) {
+  const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
-    // Smart Input Finder (chahe ID kuch bhi ho)
-    const nameInput = document.querySelector('#name, #fullName, input[placeholder*="नाम"], input[type="text"]');
-    const dobInput = document.querySelector('#dob, #date, #birthDate, input[type="date"]');
-    const tobInput = document.querySelector('#tob, #time, #birthTime, input[type="time"]');
-    const allTextInputs = Array.from(document.querySelectorAll('input[type="text"]'));
-    const pobInput = document.querySelector('#pob, #place, #birthPlace, input[placeholder*="स्थान"], input[placeholder*="शहर"]') || allTextInputs[1];
-    const questionInput = document.querySelector('#question, #query, textarea, input[placeholder*="प्रश्न"]') || allTextInputs[2];
+    // पेज के सभी इनपुट बॉक्स से सही मान निकालना
+    const textInputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+    const dateInput = document.querySelector('input[type="date"]');
+    const timeInput = document.querySelector('input[type="time"]');
+    const textarea = document.querySelector("textarea");
 
-    const name = nameInput ? nameInput.value.trim() : "";
-    const dob = dobInput ? dobInput.value.trim() : "";
-    const tob = tobInput ? tobInput.value.trim() : "";
-    const pob = pobInput ? pobInput.value.trim() : "";
-    const question = questionInput ? questionInput.value.trim() : "";
+    const name = (document.getElementById("name")?.value || textInputs[0]?.value || "").trim();
+    const dob = (document.getElementById("dob")?.value || dateInput?.value || "").trim();
+    const tob = (document.getElementById("tob")?.value || document.getElementById("time")?.value || timeInput?.value || "").trim();
+    const pob = (document.getElementById("pob")?.value || document.getElementById("place")?.value || textInputs[1]?.value || "").trim();
+    const question = (document.getElementById("question")?.value || textarea?.value || "").trim();
 
-    if (!dob || !tob || !pob) {
-      alert("कृपया जन्म तिथि, जन्म समय और जन्म स्थान तीनों भरें!");
+    if (!dob || !pob) {
+      resultBox.innerHTML = "❌ कृपया अपनी जन्म तिथि और जन्म स्थान जरूर भरें।";
       return;
     }
 
-    // Result dikhane wala box dhoondhna ya banana
-    let resultBox = document.querySelector('#result, #prediction, #output, .result-box, .prediction-box');
-    if (!resultBox) {
-      resultBox = document.createElement('div');
-      resultBox.id = 'result';
-      resultBox.style.cssText = 'margin-top:20px; padding:20px; background:rgba(255,255,255,0.08); border-radius:12px; line-height:1.7; text-align:left;';
-      (form || document.body).appendChild(resultBox);
+    if (button) {
+      button.disabled = true;
+      button.innerText = "⏳ कुंडली गणना हो रही है...";
     }
+    resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया प्रतीक्षा करें...";
 
-    resultBox.style.display = 'block';
-    resultBox.innerHTML = `<p style="text-align:center; font-weight:bold;">🔮 Vakratunda AI आपकी सटीक वैदिक कुंडली की गणना कर रहा है... कृपया प्रतीक्षा करें।</p>`;
-    if (submitBtn) submitBtn.disabled = true;
+    // आपकी वेबसाइट में जो भी API पथ बना है, उसे कॉल करना
+    const endpoints = ["/api/astrologer", "/api/kundli-connect"];
+    let success = false;
+    let lastError = "";
 
-    try {
-      const response = await fetch('/api/kundli-connect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, dob, tob, pob, question })
-      });
+    for (const url of endpoints) {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name || "Avinash",
+            dob: dob,
+            tob: tob,
+            time: tob,
+            pob: pob,
+            place: pob,
+            question: question
+          })
+        });
 
-      const data = await response.json();
+        if (response.status === 404) continue;
 
-      if (data.prediction || data.reply) {
-        const text = data.prediction || data.reply;
-        const formatted = text
-          .replace(/### (.*)/g, '<h3 style="color:#ffd700; margin-top:15px;">$1</h3>')
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\n/g, '<br>');
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "सर्वर त्रुटि");
+        }
+
+        const answerText = data.reply || data.analysis || data.result || "कोई उत्तर नहीं मिला।";
+        
+        // बोल्ड टेक्स्ट (**...**) को सुंदर HTML में बदलना
+        const formattedHtml = answerText
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br>");
 
         resultBox.innerHTML = `
-          <div style="border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:10px; margin-bottom:15px;">
-            <strong>नाम:</strong> ${name || 'जातक'} | <strong>जन्म तिथि:</strong> ${dob} | <strong>समय:</strong> ${tob} | <strong>स्थान:</strong> ${pob}
+          <div style="border-bottom: 1px solid rgba(255,215,0,0.3); padding-bottom: 10px; margin-bottom: 12px; color: #ffd700; font-size: 0.95em;">
+            <strong>नाम:</strong> ${name || "जातक"} | <strong>जन्म तिथि:</strong> ${dob} | <strong>समय:</strong> ${tob || "नहीं दिया"} | <strong>स्थान:</strong> ${pob}
           </div>
-          <div>${formatted}</div>
+          <div>${formattedHtml}</div>
         `;
-      } else {
-        resultBox.innerHTML = `<p style="color:#ff6b6b;">❌ त्रुटि: ${data.error || "कुंडली विश्लेषण में समस्या आई।"}</p>`;
+        success = true;
+        break;
+      } catch (err) {
+        lastError = err.message;
       }
-    } catch (err) {
-      resultBox.innerHTML = `<p style="color:#ff6b6b;">❌ सर्वर से संपर्क नहीं हो सका। कृपया इंटरनेट चेक करें।</p>`;
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
     }
-  }
+
+    if (!success) {
+      resultBox.innerHTML = `<span style="color: #ff6b6b;">❌ त्रुटि: ${lastError || "सर्वर से संपर्क नहीं हो सका।"}</span>`;
+    }
+
+    if (button) {
+      button.disabled = false;
+      button.innerText = "✨ कुंडली विश्लेषण प्राप्त करें";
+    }
+  };
 
   if (form) {
-    form.addEventListener('submit', handleKundliSubmit);
-  } else if (submitBtn) {
-    submitBtn.addEventListener('click', handleKundliSubmit);
+    form.addEventListener("submit", handleSubmit);
+  } else if (button) {
+    button.addEventListener("click", handleSubmit);
   }
 });
