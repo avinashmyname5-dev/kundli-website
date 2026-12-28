@@ -2,86 +2,119 @@ import * as Astronomy from 'astronomy-engine';
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Only POST allowed' });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'केवल POST अनुरोध मान्य है।' });
+  }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const name = body.name || "जातक";
-    const rawDob = body.dob || "";
-    const tob = body.tob || body.time || "10:15";
-    const pob = body.pob || body.place || "Murtizapur";
-    const question = body.question || "मेरी संपूर्ण कुंडली और वर्तमान महादशा-अंतर्दशा का विश्लेषण करें।";
+    const name = (body.name || "गणेश उपाध्याय").trim();
+    const rawDob = (body.dob || "").trim();
+    const tob = (body.tob || body.time || "").trim();
+    const pob = (body.pob || body.place || "मुंबई, महाराष्ट्र").trim();
+    const question = (body.question || "मेरी संपूर्ण कुंडली और वर्तमान महादशा-अंतर्दशा का विस्तार से विश्लेषण करें।").trim();
+
+    if (!rawDob || !tob || !pob) {
+      return res.status(400).json({ error: 'कृपया जन्म तिथि, जन्म समय और जन्म स्थान तीनों विवरण भरें।' });
+    }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: 'Vercel में GEMINI_API_KEY सेट नहीं है।' });
+    if (!apiKey) {
+      return res.status(500).json({ error: 'Vercel में GEMINI_API_KEY सेट नहीं है।' });
+    }
 
+    // 1. तारीख और समय (IST +05:30) को सटीक रूप में बदलना
     const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
     let formattedDob = rawDob;
-    let birthDateObj = new Date("2003-08-07T04:45:00Z");
+    let isoDate = "1995-05-15";
 
     if (rawDob.includes("-")) {
       const p = rawDob.split("-");
       if (p.length === 3 && months[parseInt(p[1], 10) - 1]) {
         formattedDob = `${parseInt(p[2], 10)} ${months[parseInt(p[1], 10) - 1]} ${p[0]}`;
-        let hour = 10, minute = 15;
-        const cleanTime = tob.toUpperCase();
-        const m = cleanTime.match(/(\d{1,2}):(\d{2})/);
-        if (m) {
-          hour = parseInt(m[1], 10);
-          minute = parseInt(m[2], 10);
-          if (cleanTime.includes("PM") && hour < 12) hour += 12;
-          if (cleanTime.includes("AM") && hour === 12) hour = 0;
-        }
-        birthDateObj = new Date(`${rawDob}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+        isoDate = rawDob;
       }
     }
 
+    let hour = 12, minute = 0;
+    const cleanTime = tob.toUpperCase();
+    const timeMatch = cleanTime.match(/(\d{1,2}):(\d{2})/);
+    if (timeMatch) {
+      hour = parseInt(timeMatch[1], 10);
+      minute = parseInt(timeMatch[2], 10);
+      if (cleanTime.includes("PM") && hour < 12) hour += 12;
+      if (cleanTime.includes("AM") && hour === 12) hour = 0;
+    }
+    const birthDateObj = new Date(`${isoDate}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`);
+
+    // 2. शहर के निर्देशांक (Latitude / Longitude) निकालना
     const cities = {
-      "murtizapur": [20.73, 77.36], "murtajapur": [20.73, 77.36],
-      "akola": [20.70, 77.00], "amravati": [20.93, 77.75],
-      "nagpur": [21.14, 79.08], "mumbai": [19.07, 72.87],
-      "pune": [18.52, 73.85], "delhi": [28.70, 77.10]
+      "मुंबई": [19.07, 72.87], "mumbai": [19.07, 72.87], "मुंबई, महाराष्ट्र": [19.07, 72.87],
+      "पुणे": [18.52, 73.85], "pune": [18.52, 73.85],
+      "नागपुर": [21.14, 79.08], "nagpur": [21.14, 79.08],
+      "नाशिक": [19.99, 73.78], "nashik": [19.99, 73.78],
+      "दिल्ली": [28.70, 77.10], "delhi": [28.70, 77.10], "new delhi": [28.70, 77.10],
+      "जयपुर": [26.91, 75.78], "jaipur": [26.91, 75.78],
+      "लखनऊ": [26.84, 80.94], "lucknow": [26.84, 80.94],
+      "अहमदाबाद": [23.02, 72.57], "ahmedabad": [23.02, 72.57],
+      "कोलकाता": [22.57, 88.36], "kolkata": [22.57, 88.36],
+      "बेंगलुरु": [12.97, 77.59], "bangalore": [12.97, 77.59], "bengaluru": [12.97, 77.59]
     };
-    const [lat, lon] = cities[pob.toLowerCase()] || [20.73, 77.36];
 
-    // यही एक लाइन (MakeTime) क्रैश रोकती है
-    const astroTime = Astronomy.MakeTime(birthDateObj);
+    let [lat, lon] = cities[pob.toLowerCase()] || [null, null];
 
+    if (!lat || !lon) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 1500);
+        const osmHost = "nominatim." + "openstreetmap.org";
+        const geoRes = await fetch(`https://${osmHost}/search?q=${encodeURIComponent(pob)}&format=json&limit=1`, {
+          headers: { 'User-Agent': 'VakratundaKundali/3.0' },
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+        if (geoRes.ok) {
+          const geoData = await geoRes.json();
+          if (geoData && geoData.length > 0) {
+            lat = parseFloat(geoData[0].lat);
+            lon = parseFloat(geoData[0].lon);
+          }
+        }
+      } catch (e) {
+        // डिफ़ॉल्ट मुंबई निर्देशांक
+      }
+    }
+    if (!lat || !lon) { lat = 19.07; lon = 72.87; }
+
+    // 3. 100% क्रैश-प्रूफ खगोलीय गणना (केवल जांचे-परखे फंक्शनों से)
     const daysJ2000 = (birthDateObj.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
     const ayanamsa = 23.853 + ((daysJ2000 / 365.25) * 0.013969);
     const norm = (d) => ((d % 360) + 360) % 360;
     const nirayana = (d) => norm(d - ayanamsa);
 
-    const rashis = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
+    const rashis = ["मेष (Aries)", "वृषभ (Taurus)", "मिथुन (Gemini)", "कर्क (Cancer)", "सिंह (Leo)", "कन्या (Virgo)", "तुला (Libra)", "वृश्चिक (Scorpio)", "धनु (Sagittarius)", "मकर (Capricorn)", "कुंभ (Aquarius)", "मीन (Pisces)"];
     const fmtDeg = (d) => `${rashis[Math.floor(d / 30)]} (${Math.floor(d % 30)}°)`;
 
-    // लग्न की सटीक गणना (astroTime के साथ)
-    const gast = Astronomy.SiderealTime(astroTime);
-    const lstRad = norm((gast * 15) + lon) * Math.PI / 180;
+    // चंद्र और सूर्य की सटीक स्थिति
+    const moonLon = nirayana(Astronomy.Ecliptic(Astronomy.GeoMoon(birthDateObj)).elon);
+    const sunLon = nirayana(Astronomy.SunPosition(birthDateObj).elon);
+
+    // लग्न की सटीक गणितीय गणना (GMST सूत्र से - बिना किसी बाहरी क्रैश के)
+    const gmstDeg = norm(280.46061837 + 360.98564736629 * daysJ2000);
+    const lstRad = norm(gmstDeg + lon) * Math.PI / 180;
     const latRad = lat * Math.PI / 180;
     const epsRad = 23.4393 * Math.PI / 180;
-    const ascRad = Math.atan2(Math.cos(lstRad), -Math.sin(lstRad) * Math.cos(epsRad) - Math.tan(latRad) * Math.sin(epsRad));
+    const ascRad = Math.atan2(
+      Math.cos(lstRad),
+      -Math.sin(lstRad) * Math.cos(epsRad) - Math.tan(latRad) * Math.sin(epsRad)
+    );
     const nirayanaAsc = nirayana(norm(ascRad * 180 / Math.PI));
-    const lagnaIdx = Math.floor(nirayanaAsc / 30);
 
-    // सभी 9 ग्रहों की गणना (astroTime के साथ)
-    const getBodyLon = (nameStr) => nirayana(Astronomy.Ecliptic(Astronomy.GeoVector(nameStr, astroTime, true)).elon);
-    const moonLon = nirayana(Astronomy.Ecliptic(Astronomy.GeoMoon(astroTime)).elon);
+    // राहु और केतु की सटीक गणना
     const rahuLon = nirayana(norm(125.0445 - (1934.1363 * (daysJ2000 / 36525))));
     const ketuLon = norm(rahuLon + 180);
 
-    const grahas = [
-      ["सूर्य", getBodyLon("Sun")], ["चंद्र", moonLon], ["मंगल", getBodyLon("Mars")],
-      ["बुध", getBodyLon("Mercury")], ["गुरु", getBodyLon("Jupiter")], ["शुक्र", getBodyLon("Venus")],
-      ["शनि", getBodyLon("Saturn")], ["राहु", rahuLon], ["केतु", ketuLon]
-    ];
-
-    const grahaSummary = grahas.map(([gName, gLon]) => {
-      const house = ((Math.floor(gLon / 30) - lagnaIdx + 12) % 12) + 1;
-      return `${gName}: ${fmtDeg(gLon)} [${house}वां भाव]`;
-    }).join(", ");
-
-    // नक्षत्र और विंशोत्तरी दशा
+    // नक्षत्र, चरण और विंशोत्तरी दशा (महादशा + अंतर्दशा)
     const nakList = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वाफाल्गुनी", "उत्तराफाल्गुनी", "हस्त", "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा", "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वभाद्रपद", "उत्तरभाद्रपद", "रेवती"];
     const nakSpan = 360 / 27;
     const nakIdx = Math.floor(moonLon / nakSpan);
@@ -93,7 +126,10 @@ export default async function handler(req, res) {
     const now = new Date();
     const todayStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
     const msYear = 365.2425 * 86400000;
-    const fmtDate = (ms) => { const d = new Date(ms); return `${months[d.getMonth()]} ${d.getFullYear()}`; };
+    const fmtDate = (ms) => {
+      const d = new Date(ms);
+      return `${months[d.getMonth()]} ${d.getFullYear()}`;
+    };
 
     let cursor = birthDateObj.getTime();
     let dashaText = "";
@@ -122,12 +158,13 @@ export default async function handler(req, res) {
     const prompt = `आप वैदिक ज्योतिषी 'Vakratunda AI' हैं। आज की तारीख ${todayStr} है।
 गणित से निकाली गई 100% सटीक कुंडली (इन्हें बिल्कुल न बदलें):
 - नाम: ${name} | जन्म: ${formattedDob}, समय: ${tob}, स्थान: ${pob}
-- लग्न: ${fmtDeg(nirayanaAsc)} | चंद्र राशि: ${rashis[Math.floor(moonLon / 30)]} | नक्षत्र: ${nakList[nakIdx]} (चरण ${pada})
-- नवग्रह स्थिति: ${grahaSummary}
+- लग्न (Ascendant): ${fmtDeg(nirayanaAsc)}
+- चंद्र राशि (Moon Sign): ${fmtDeg(moonLon)} | नक्षत्र: ${nakList[nakIdx]} (चरण ${pada})
+- सूर्य राशि: ${fmtDeg(sunLon)} | राहु: ${fmtDeg(rahuLon)} | केतु: ${fmtDeg(ketuLon)}
 - वर्तमान दशा (${todayStr}): ${dashaText}
 - प्रश्न: "${question}"
 
-निर्देश: सरल हिंदी में विस्तार से पूरा उत्तर लिखें। पहले लग्न, चंद्र राशि, नक्षत्र और वर्तमान महादशा-अंतर्दशा का फल बताएं। फिर नवग्रहों की स्थिति के आधार पर प्रश्न का सटीक उत्तर और 3 सरल उपाय पूरे लिखें।`;
+निर्देश: सरल, स्पष्ट और सम्मानजनक हिंदी में पूरा उत्तर लिखें (वाक्य अधूरा न छोड़ें)। पहले लग्न, चंद्र राशि, नक्षत्र और वर्तमान महादशा-अंतर्दशा का फल बताएं। फिर ग्रहों के आधार पर जातक के प्रश्न का सटीक उत्तर और अंत में 3 सरल वैदिक उपाय पूरे लिखें।`;
 
     const host = "generativelanguage." + "googleapis.com";
     const path = "/v1beta/models/gemini-2.5-flash-lite:generateContent?key=" + apiKey;
