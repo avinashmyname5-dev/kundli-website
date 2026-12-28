@@ -12,7 +12,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'कृपया जन्मतिथि और प्रश्न दोनों भरें।' });
     }
 
-    // 1. तारीख को साफ़ हिंदी शब्दों में बदलें
+    // 1. तारीख (YYYY-MM-DD) को साफ़ हिंदी शब्दों में बदलें
     const months = [
       "जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून",
       "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. आज की तारीख
+    // 2. आज की तारीख निकालें
     const today = new Date();
     const currentDate = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
 
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'सर्वर पर GEMINI_API_KEY सेट नहीं है।' });
     }
 
-    // 3. AI के लिए निर्देश
+    // 3. AI के लिए सख्त निर्देश
     const prompt = `आप एक अनुभवी वैदिक ज्योतिषी हैं। नीचे दिए गए सटीक जन्म विवरण के आधार पर सरल और स्पष्ट हिंदी में उत्तर दें:
 
 - नाम: ${name || 'जातक'}
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
 3. प्रश्न का सीधा और सटीक उत्तर
 4. सरल और व्यावहारिक उपाय`;
 
-    // 4. सही और पूरा Google API URL
+    // 4. Gemini API कॉल
     const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
     let replyText = null;
 
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
               temperature: 0.2,
-              maxOutputTokens: 700
+              maxOutputTokens: 750
             }
           })
         }
