@@ -1,67 +1,89 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vakratunda Kundali - Vakratunda AI</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vakratunda Kundali - वैदिक ज्योतिष एवं AI मार्गदर्शक</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: sans-serif; background: #fff8f0; color: #333; margin: 0; padding: 20px; }
+    .container { max-width: 550px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #ff6f00; }
+    h1 { text-align: center; color: #d84315; margin-bottom: 5px; }
+    .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #444; }
+    input, select, textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    .dob-group { display: flex; gap: 8px; margin-bottom: 15px; }
+    .dob-group select, .dob-group input { margin-bottom: 0; }
+    button { width: 100%; padding: 12px; background: #ff6f00; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #e65100; }
+    button:disabled { background: #ccc; }
+    #summary-bar { background: #fff3e0; padding: 10px; border-radius: 6px; font-size: 14px; font-weight: bold; color: #bf360c; margin-top: 20px; display: none; text-align: center; }
+    #result { margin-top: 15px; line-height: 1.6; background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #eee; display: none; }
+    footer { text-align: center; margin-top: 25px; font-size: 13px; color: #777; }
+  </style>
 </head>
 <body>
+
   <div class="container">
-    <header>
-      <h1>🕉️ Vakratunda Kundali</h1>
-      <p>आपका व्यक्तिगत वैदिक ज्योतिष और <strong>Vakratunda AI</strong> मार्गदर्शक</p>
-    </header>
+    <h1>🕉️ Vakratunda Kundali</h1>
+    <p class="subtitle">आपका व्यक्तिगत वैदिक ज्योतिष और Vakratunda AI मार्गदर्शक</p>
 
-    <main>
-      <form id="kundliForm" class="card">
-        <h2>अपनी जन्म कुंडली विवरण भरें</h2>
-        
-        <div class="input-group">
-          <label for="name">पूरा नाम</label>
-          <input type="text" id="name" placeholder="उदा. अविनाश शर्मा" required />
-        </div>
+    <form id="kundli-form">
+      <label for="name">पूरा नाम</label>
+      <input type="text" id="name" placeholder="अपना नाम लिखें (जैसे: Avinash Lade)" required>
 
-        <div class="row">
-          <div class="input-group">
-            <label for="dob">जन्म तिथि (Date of Birth)</label>
-            <input type="date" id="dob" required />
-          </div>
-          <div class="input-group">
-            <label for="tob">जन्म समय (Time of Birth)</label>
-            <input type="time" id="tob" required />
-          </div>
-        </div>
+      <label>जन्म तिथि (Date of Birth)</label>
+      <div class="dob-group">
+        <select id="dob-day" required style="flex: 1;">
+          <option value="">दिन</option>
+          <option value="01">1</option><option value="02">2</option><option value="03">3</option>
+          <option value="04">4</option><option value="05">5</option><option value="06">6</option>
+          <option value="07">7</option><option value="08">8</option><option value="09">9</option>
+          <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+          <option value="13">13</option><option value="14">14</option><option value="15">15</option>
+          <option value="16">16</option><option value="17">17</option><option value="18">18</option>
+          <option value="19">19</option><option value="20">20</option><option value="21">21</option>
+          <option value="22">22</option><option value="23">23</option><option value="24">24</option>
+          <option value="25">25</option><option value="26">26</option><option value="27">27</option>
+          <option value="28">28</option><option value="29">29</option><option value="30">30</option>
+          <option value="31">31</option>
+        </select>
 
-        <div class="input-group">
-          <label for="pob">जन्म स्थान (शहर/गाँव)</label>
-          <input type="text" id="pob" placeholder="उदा. अकोला, महाराष्ट्र" autocomplete="off" required />
-          <ul id="locationSuggestions" class="suggestions"></ul>
-        </div>
+        <select id="dob-month" required style="flex: 1.5;">
+          <option value="">महीना</option>
+          <option value="01">जनवरी (Jan)</option>
+          <option value="02">फरवरी (Feb)</option>
+          <option value="03">मार्च (Mar)</option>
+          <option value="04">अप्रैल (Apr)</option>
+          <option value="05">मई (May)</option>
+          <option value="06">जून (Jun)</option>
+          <option value="07">जुलाई (Jul)</option>
+          <option value="08">अगस्त (Aug)</option>
+          <option value="09">सितंबर (Sep)</option>
+          <option value="10">अक्टूबर (Oct)</option>
+          <option value="11">नवंबर (Nov)</option>
+          <option value="12">दिसंबर (Dec)</option>
+        </select>
 
-        <div class="input-group">
-          <label for="question">Vakratunda AI से अपना प्रश्न पूछें (वैकल्पिक)</label>
-          <textarea id="question" rows="3" placeholder="जैसे: मेरे करियर, विवाह, धन या आने वाले समय के बारे में बताएं..."></textarea>
-        </div>
-
-        <button type="submit" id="submitBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
-      </form>
-
-      <div id="loading" class="hidden">
-        <div class="spinner"></div>
-        <p>Vakratunda AI आपके ग्रहों और नक्षत्रों की गणना कर रहा है...</p>
+        <input type="number" id="dob-year" placeholder="साल (2003)" min="1920" max="2026" required style="flex: 1.3;">
       </div>
 
-      <section id="resultSection" class="card hidden">
-        <h2>🔮 Vakratunda AI का फलादेश</h2>
-        <div id="kundliSummary" class="summary-box"></div>
-        <div id="aiResponse" class="response-content"></div>
-      </section>
-    </main>
+      <label for="tob">जन्म समय (Time of Birth)</label>
+      <input type="time" id="tob" required>
 
-    <footer>
-      <p>© 2026 Vakratunda Kundali | Powered by Vakratunda AI</p>
-    </footer>
+      <label for="pob">जन्म स्थान (शहर/गाँव)</label>
+      <input type="text" id="pob" placeholder="जैसे: Murtizapur, Maharashtra" required>
+
+      <label for="question">Vakratunda AI से अपना प्रश्न पूछें</label>
+      <textarea id="question" rows="3" placeholder="अपना सवाल लिखें (जैसे: मेरा करियर और व्यापार कैसा रहेगा?)" required></textarea>
+
+      <button type="submit" id="submit-btn">✨ कुंडली विश्लेषण प्राप्त करें</button>
+    </form>
+
+    <div id="summary-bar"></div>
+    <div id="result"></div>
+
+    <footer>© 2026 Vakratunda Kundali | Powered by Vakratunda AI</footer>
   </div>
 
   <script src="script.js"></script>
