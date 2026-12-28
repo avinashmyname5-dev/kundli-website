@@ -1,7 +1,7 @@
 {
   "name": "vakratunda-kundali",
   "version": "1.0.0",
-  "description": "Vedic Astrology and Vakratunda AI",
+  "type": "module",
   "dependencies": {
     "astronomy-engine": "^2.1.19"
   }
