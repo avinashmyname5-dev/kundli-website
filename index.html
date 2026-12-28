@@ -3,61 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vakratunda Kundali - फ्री कुंडली एवं AI चैट</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #160829; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    .topbar { width: 100%; max-width: 550px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: #220b36; border-bottom: 1px solid #ffd700; position: sticky; top: 0; z-index: 100; }
-    .brand { font-weight: bold; color: #ffd700; font-size: 1.15rem; }
-    .top-actions { display: flex; align-items: center; gap: 10px; position: relative; }
-    .profile-btn { background: transparent; border: 1px solid #ffd700; color: #ffd700; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
-    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #ffc107; color: #160829; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .dots-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid #ffd700; color: #fff; font-size: 1.1rem; cursor: pointer; }
-    .menu { display: none; position: absolute; top: 44px; right: 0; width: 220px; background: #2b0f45; border: 1px solid #ffd700; border-radius: 10px; z-index: 200; }
-    .menu div { padding: 11px 14px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
-    .container { width: 100%; max-width: 530px; padding: 14px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab { padding: 10px; border: 1px solid #ffd700; border-radius: 8px; background: transparent; color: #ffd700; font-weight: bold; cursor: pointer; }
-    .tab.active { background: #ffc107; color: #160829; }
-    .card { background: #220b36; border: 1px solid rgba(255,215,0,0.3); border-radius: 14px; padding: 16px; }
-    .fg { margin-bottom: 12px; }
-    label { display: block; color: #ffdf73; font-size: 0.88rem; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.4); background: #12051f; color: #fff; font-size: 0.95rem; }
-    .r3 { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 6px; }
-    .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #ffc107; color: #160829; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    #result { display: none; margin-top: 14px; padding: 14px; border-radius: 10px; background: #12051f; border: 1px solid #ffd700; line-height: 1.7; font-size: 0.94rem; }
-    .chat-box { height: 320px; overflow-y: auto; background: #12051f; border: 1px solid rgba(255,215,0,0.3); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { max-width: 85%; padding: 9px 12px; border-radius: 10px; font-size: 0.92rem; line-height: 1.5; }
-    .ai { align-self: flex-start; background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.3); }
-    .user { align-self: flex-end; background: #ffc107; color: #160829; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; align-items: center; justify-content: center; padding: 16px; }
-    .mbox { width: 100%; max-width: 370px; background: #220b36; border: 1px solid #ffd700; border-radius: 12px; padding: 16px; }
-  </style>
+  <title>Vakratunda Kundali - वैदिक ज्योतिष एवं AI ऐप</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="app">
 
-  <div class="topbar">
-    <div class="brand">🕉️ Vakratunda AI</div>
-    <div class="top-actions">
-      <div id="profArea"><button class="profile-btn" onclick="openM('loginM')">👤 लॉगिन</button></div>
-      <button class="dots-btn" onclick="toggleM()">⋮</button>
-      <div class="menu" id="dMenu">
-        <div onclick="setTab('k');toggleM()">📜 फ्री कुंडली मेकर</div>
-        <div onclick="setTab('c');toggleM()">💬 Vakratunda AI चैट</div>
-        <div onclick="openM('setM');toggleM()">⏰ समय और सेटिंग्स</div>
-        <div onclick="openM('loginM');toggleM()">👤 ईमेल / मोबाइल प्रोफ़ाइल</div>
+  <div class="header">
+    <div class="user-greet" onclick="openM('loginM')">
+      <div class="avatar" id="avCircle">ॐ</div>
+      <div>
+        <div class="greet-text" id="greetName">Hi, भक्त</div>
+        <div style="font-size:0.74rem;color:#6b7280;" id="greetSub">ईमेल / मोबाइल से लॉगिन करें</div>
       </div>
+    </div>
+    <div class="top-btns">
+      <button class="pill-btn" onclick="openM('loginM')">👤 प्रोफ़ाइल</button>
+      <button class="icon-btn" onclick="openM('setM')" title="सेटिंग्स">⋮</button>
     </div>
   </div>
 
-  <div class="container">
-    <div class="tabs">
-      <button class="tab active" id="tk" onclick="setTab('k')">📜 फ्री कुंडली मेकर</button>
-      <button class="tab" id="tc" onclick="setTab('c')">💬 Vakratunda AI चैट</button>
-    </div>
+  <div class="search-wrap">
+    <input type="text" class="search-box" placeholder="🔍 कुंडली, राशिफल, दशा या उपाय खोजें..." onkeypress="if(event.key==='Enter'){setTab('chat');document.getElementById('cInp').value=this.value;sendChat();}">
+  </div>
 
-    <div id="secK" class="card">
+  <div class="quick-grid">
+    <div class="q-item" onclick="setTab('kundli')"><div class="q-circle">📜</div><div class="q-label">Free<br>Kundli</div></div>
+    <div class="q-item" onclick="setTab('chat')"><div class="q-circle">💬</div><div class="q-label">Vakratunda<br>AI Chat</div></div>
+    <div class="q-item" onclick="setTab('milan')"><div class="q-circle">💍</div><div class="q-label">Kundli<br>Matching</div></div>
+    <div class="q-item" onclick="setTab('remedy')"><div class="q-circle">🙏</div><div class="q-label">Daily<br>Horoscope</div></div>
+  </div>
+
+  <div class="banner">
+    <div>
+      <h3>100% FREE VEDIC AI</h3>
+      <p>अपनी सटीक कुंडली, महादशा और उपाय जानें</p>
+      <button class="banner-btn" onclick="setTab('chat')">CHAT NOW</button>
+    </div>
+    <div style="font-size:2.6rem;">🕉️</div>
+  </div>
+
+  <div class="section active" id="sec-kundli">
+    <div class="card">
+      <div class="card-title">📜 फ्री जन्म कुंडली मेकर</div>
       <form id="kForm">
         <div class="fg"><label>पूरा नाम</label><input type="text" id="name" placeholder="उदा. गणेश उपाध्याय"></div>
         <div class="fg"><label>जन्म तिथि</label><div class="r3"><select id="dd"></select><select id="dm"><option value="01">जनवरी</option><option value="02">फरवरी</option><option value="03">मार्च</option><option value="04">अप्रैल</option><option value="05">मई</option><option value="06">जून</option><option value="07">जुलाई</option><option value="08" selected>अगस्त</option><option value="09">सितंबर</option><option value="10">अक्टूबर</option><option value="11">नवंबर</option><option value="12">दिसंबर</option></select><select id="dy"></select></div></div>
@@ -65,39 +53,67 @@
           <div class="r3" id="t12"><select id="th"></select><select id="tm"></select><select id="tp"><option value="सुबह">सुबह</option><option value="दोपहर">दोपहर</option><option value="शाम">शाम</option><option value="रात">रात</option></select></div>
           <div class="r2" id="t24" style="display:none;"><select id="th24"></select><select id="tm24"></select></div>
         </div>
-        <div class="fg"><label>जन्म स्थान</label><input type="text" id="pob" placeholder="उदा. मुंबई, महाराष्ट्र" required></div>
-        <div class="fg"><label>विशेष प्रश्न (वैकल्पिक)</label><textarea id="ques" rows="2" placeholder="उदा. अभी मेरी कौन सी दशा चल रही है?"></textarea></div>
-        <button type="submit" class="btn" id="sBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
+        <div class="fg"><label>जन्म स्थान (शहर/गाँव)</label><input type="text" id="pob" placeholder="उदा. मुंबई, महाराष्ट्र" required></div>
+        <div class="fg"><label>विशेष प्रश्न (वैकल्पिक)</label><textarea id="ques" rows="2" placeholder="उदा. अभी मेरी कौन सी महादशा और अंतर्दशा चल रही है?"></textarea></div>
+        <button type="submit" class="yellow-btn" id="sBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
       </form>
-      <div id="result"></div>
-    </div>
-
-    <div id="secC" class="card" style="display:none;">
-      <div class="chat-box" id="cBox"><div class="msg ai">🙏 नमस्कार! मैं <b>Vakratunda AI</b> हूँ। मुझसे अपना कोई भी ज्योतिष प्रश्न पूछें।</div></div>
-      <div style="display:flex;gap:6px;"><input type="text" id="cInp" placeholder="यहाँ लिखें..."><button class="btn" style="width:auto;padding:0 16px;" onclick="sendChat()">भेजें</button></div>
+      <div class="res-box" id="result"></div>
     </div>
   </div>
 
-  <!-- ईमेल और मोबाइल नंबर लॉगिन मोडल -->
-  <div class="modal" id="loginM"><div class="mbox">
-    <div style="display:flex;justify-content:space-between;color:#ffd700;margin-bottom:10px;"><b>👤 प्रोफ़ाइल लॉगिन</b><span onclick="closeM('loginM')" style="cursor:pointer;">✕</span></div>
-    <div id="lOut">
-      <div class="fg"><label>आपका नाम</label><input type="text" id="lName" placeholder="गणेश उपाध्याय"></div>
-      <div class="fg"><label>ईमेल पता (Email)</label><input type="email" id="lEmail" placeholder="name@gmail.com"></div>
-      <div class="fg"><label>मोबाइल नंबर (Mobile Number)</label><input type="tel" id="lPhone" placeholder="उदा. 9876543210" maxlength="10"></div>
-      <button class="btn" onclick="saveProf()">ईमेल / मोबाइल से लॉगिन करें</button>
+  <div class="section" id="sec-chat">
+    <div class="card">
+      <div class="card-title">💬 Chat with Vakratunda AI</div>
+      <div class="chat-box" id="cBox"><div class="msg ai">🙏 नमस्कार! मैं <b>Vakratunda AI</b> हूँ। आप मुझसे करियर, विवाह, व्यापार या ग्रह दशा का कोई भी प्रश्न पूछ सकते हैं।</div></div>
+      <div style="display:flex;gap:8px;"><input type="text" id="cInp" placeholder="अपना प्रश्न लिखें..."><button class="yellow-btn" style="width:auto;padding:0 18px;" onclick="sendChat()">भेजें</button></div>
     </div>
-    <div id="lIn" style="display:none;"><p id="uInfo" style="margin-bottom:12px;line-height:1.6;"></p><button class="btn" style="background:#e53935;color:#fff;" onclick="logoutProf()">लॉगआउट करें</button></div>
-  </div></div>
+  </div>
 
-  <!-- सेटिंग्स मोडल -->
-  <div class="modal" id="setM"><div class="mbox">
-    <div style="display:flex;justify-content:space-between;color:#ffd700;margin-bottom:10px;"><b>⚙️ समय और सेटिंग्स</b><span onclick="closeM('setM')" style="cursor:pointer;">✕</span></div>
-    <div class="fg"><label>समय प्रारूप</label><select id="sTime" onchange="applySet()"><option value="12">सुबह / दोपहर / शाम / रात</option><option value="24">24 घंटे का समय</option></select></div>
-    <div class="fg"><label>उत्तर की शैली</label><select id="sDet" onchange="applySet()"><option value="detailed">विस्तार से</option><option value="short">संक्षिप्त</option></select></div>
-    <button class="btn" onclick="closeM('setM')">ठीक है</button>
-  </div></div>
+  <div class="section" id="sec-milan">
+    <div class="card">
+      <div class="card-title">💍 विवाह कुंडली गुण मिलान</div>
+      <div class="fg"><label>वर (लड़के) का नाम और जन्म तिथि</label><div class="r2"><input type="text" id="bName" placeholder="वर का नाम"><input type="date" id="bDob"></div></div>
+      <div class="fg"><label>वधू (लड़की) का नाम और जन्म तिथि</label><div class="r2"><input type="text" id="gName" placeholder="वधू का नाम"><input type="date" id="gDob"></div></div>
+      <button class="yellow-btn" onclick="runMilan()">💞 गुण मिलान देखें</button>
+      <div class="res-box" id="mRes"></div>
+    </div>
+  </div>
 
-  <script src="app.js"></script>
+  <div class="section" id="sec-remedy">
+    <div class="card">
+      <div class="card-title">🙏 आज का पंचांग एवं सरल उपाय</div>
+      <p id="panchangTxt" style="line-height:1.7;margin-bottom:12px;font-size:0.92rem;"></p>
+      <button class="yellow-btn" onclick="setTab('chat');document.getElementById('cInp').value='मेरी राशि के अनुसार आज का दिन कैसा रहेगा और आज का शुभ उपाय क्या है?';sendChat();">🌟 आज का राशिफल पूछें</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-kundli" onclick="setTab('kundli')"><span class="nav-icon">🏠</span>Home</div>
+    <div class="nav-item" id="nav-chat" onclick="setTab('chat')"><span class="nav-icon">💬</span>AI Chat</div>
+    <div class="nav-item" id="nav-milan" onclick="setTab('milan')"><span class="nav-icon">💍</span>Matching</div>
+    <div class="nav-item" id="nav-remedy" onclick="setTab('remedy')"><span class="nav-icon">🙏</span>Remedies</div>
+  </div>
+
+</div>
+
+<div class="modal" id="loginM"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;"><span>👤 प्रोफ़ाइल लॉगिन</span><span onclick="closeM('loginM')" style="cursor:pointer;">✕</span></div>
+  <div id="lOut">
+    <div class="fg"><label>आपका नाम</label><input type="text" id="lName" placeholder="उदा. गणेश उपाध्याय"></div>
+    <div class="fg"><label>ईमेल पता (Email)</label><input type="email" id="lEmail" placeholder="name@gmail.com"></div>
+    <div class="fg"><label>मोबाइल नंबर (Mobile)</label><input type="tel" id="lPhone" placeholder="उदा. 9876543210" maxlength="10"></div>
+    <button class="yellow-btn" onclick="saveProf()">ईमेल / मोबाइल से लॉगिन करें</button>
+  </div>
+  <div id="lIn" style="display:none;"><p id="uInfo" style="margin-bottom:12px;line-height:1.6;"></p><button class="yellow-btn" style="background:#ef4444;color:#fff;" onclick="logoutProf()">लॉगआउट करें</button></div>
+</div></div>
+
+<div class="modal" id="setM"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;"><span>⚙️ समय और ऐप सेटिंग्स</span><span onclick="closeM('setM')" style="cursor:pointer;">✕</span></div>
+  <div class="fg"><label>समय चुनने का तरीका</label><select id="sTime" onchange="applySet()"><option value="12">सुबह / दोपहर / शाम / रात</option><option value="24">24 घंटे का समय</option></select></div>
+  <div class="fg"><label>उत्तर की शैली</label><select id="sDet" onchange="applySet()"><option value="detailed">विस्तार से</option><option value="short">संक्षिप्त</option></select></div>
+  <button class="yellow-btn" onclick="closeM('setM')">सेव करें</button>
+</div></div>
+
+<script src="app.js"></script>
 </body>
 </html>
