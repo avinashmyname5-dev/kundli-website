@@ -11,14 +11,13 @@ export default async function handler(req, res) {
 
     const { name, dob, time, place, question, prompt } = req.body;
 
-    // 1. हाई-वैल्यू वैदिक ज्योतिष System Instruction
     const systemInstruction = `आप 'Vakratunda AI' हैं—भारत के सर्वश्रेष्ठ वैदिक ज्योतिष, पंचांग, नक्षत्र और वास्तु शास्त्र के महाज्ञानी। 
 आपका काम जातक के जन्म विवरण के आधार पर अत्यंत सटीक, तार्किक, व्यावहारिक और सकारात्मक मार्गदर्शन देना है।
 
 आपके उत्तर की संरचना हमेशा ऐसी होनी चाहिए:
-1. **मूल कुंडली सारांश:** लग्न, चंद्र राशि, जन्म नक्षत्र और वर्तमान ग्रह स्थिति का संक्षिप्त विवरण।
+1. **मूल कुंडली सारांश:** लग्न, चंद्र राशि, जन्म नक्षत्र और ग्रह स्थिति का संक्षिप्त विवरण।
 2. **मुख्य विश्लेषण:** जातक के प्रश्न के अनुसार करियर, व्यापार, धन, और पारिवारिक योगों की गहराई से जांच।
-3. **वर्तमान गोचर (Transit) प्रभाव:** आज के समय में शनि, गुरु और राहु-केतु का जातक पर क्या असर पड़ रहा है।
+3. **ग्रहों का प्रभाव और योग:** कुंडली में बन रहे शुभ योग और सावधानी रखने योग्य बातें।
 4. **3 अचूक और सरल वैदिक उपाय:** बिना किसी महंगे खर्च के, सात्विक और रोज़मर्रा में किए जा सकने वाले व्यावहारिक उपाय।
 
 नियम:
@@ -34,10 +33,9 @@ export default async function handler(req, res) {
 जातक का विशेष प्रश्न:
 "${question || 'मेरी कुंडली के अनुसार मेरा आने वाला समय, व्यापार/करियर और जीवन कैसा रहेगा?'}"`;
 
-    // 2. स्मार्ट मॉडल प्राथमिकता (पहले सबसे एडवांस Pro/Flash, फिर Lite बैकअप)
     const modelsToTry = [
-      'gemini-3.5-flash',
-      'gemini-3.5-flash-lite'
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash'
     ];
 
     const host = ['generativelanguage', 'googleapis', 'com'].join('.');
@@ -64,8 +62,6 @@ export default async function handler(req, res) {
               parts: [{ text: userPrompt }]
             }
           ],
-          // लाइव ग्रह गोचर और पंचांग की सटीक जानकारी के लिए Google Search टूल
-          tools: [{ googleSearch: {} }],
           generationConfig: {
             temperature: 0.7,
             topP: 0.9,
@@ -81,7 +77,6 @@ export default async function handler(req, res) {
         break;
       } else {
         lastError = data.error?.message || `Model ${modelName} failed`;
-        console.warn(`Fallback triggered from ${modelName}:`, lastError);
       }
     }
 
