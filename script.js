@@ -1,108 +1,146 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.querySelector("form");
-  const button = document.querySelector("button");
-  
-  // रिजल्ट दिखाने के लिए कंटेनर खोजना या बनाना
-  let resultBox = document.getElementById("result") || document.getElementById("output") || document.querySelector(".result-box");
-  if (!resultBox) {
-    resultBox = document.createElement("div");
-    resultBox.id = "result";
-    resultBox.style.marginTop = "20px";
-    resultBox.style.padding = "18px";
-    resultBox.style.borderRadius = "12px";
-    resultBox.style.background = "rgba(255, 255, 255, 0.08)";
-    resultBox.style.lineHeight = "1.7";
-    resultBox.style.whiteSpace = "pre-wrap";
-    (form || button.parentElement).after(resultBox);
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const handleSubmit = async (e) => {
-    if (e) e.preventDefault();
+  try {
+    const body = req.body || {};
+    const name = body.name || "जातक";
+    const rawDob = body.dob || "";
+    const tob = body.tob || body.time || "";
+    const pob = (body.pob || body.place || "Murtizapur").trim();
+    const question = body.question || "मेरी वर्तमान महादशा, अंतर्दशा और भविष्य का संक्षिप्त विश्लेषण करें।";
 
-    // पेज के सभी इनपुट बॉक्स से सही मान निकालना
-    const textInputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
-    const dateInput = document.querySelector('input[type="date"]');
-    const timeInput = document.querySelector('input[type="time"]');
-    const textarea = document.querySelector("textarea");
-
-    const name = (document.getElementById("name")?.value || textInputs[0]?.value || "").trim();
-    const dob = (document.getElementById("dob")?.value || dateInput?.value || "").trim();
-    const tob = (document.getElementById("tob")?.value || document.getElementById("time")?.value || timeInput?.value || "").trim();
-    const pob = (document.getElementById("pob")?.value || document.getElementById("place")?.value || textInputs[1]?.value || "").trim();
-    const question = (document.getElementById("question")?.value || textarea?.value || "").trim();
-
-    if (!dob || !pob) {
-      resultBox.innerHTML = "❌ कृपया अपनी जन्म तिथि और जन्म स्थान जरूर भरें।";
-      return;
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: 'Vercel में GEMINI_API_KEY सेट नहीं है।' });
     }
 
-    if (button) {
-      button.disabled = true;
-      button.innerText = "⏳ कुंडली गणना हो रही है...";
+    // 1. तारीख को साफ़ हिंदी शब्दों में बदलना
+    const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+    let formattedDob = rawDob;
+    if (rawDob.includes("-")) {
+      const parts = rawDob.split("-");
+      if (parts.length === 3) {
+        const monthIndex = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        if (months[monthIndex]) {
+          formattedDob = `${day} ${months[monthIndex]} ${parts[0]}`;
+        }
+      }
     }
-    resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया प्रतीक्षा करें...";
 
-    // आपकी वेबसाइट में जो भी API पथ बना है, उसे कॉल करना
-    const endpoints = ["/api/astrologer", "/api/kundli-connect"];
-    let success = false;
+    // 2. आज की असली तारीख
+    const now = new Date();
+    const todayStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+    // 3. सुपर-फास्ट लोकेशन कैश (बिना इंटरनेट देरी के तुरंत निर्देशांक)
+    const fastCities = {
+      "murtizapur": { lat: "20.73", lon: "77.36", name: "Murtizapur, Maharashtra" },
+      "murtajapur": { lat: "20.73", lon: "77.36", name: "Murtizapur, Maharashtra" },
+      "akola": { lat: "20.70", lon: "77.00", name: "Akola, Maharashtra" },
+      "amravati": { lat: "20.93", lon: "77.75", name: "Amravati, Maharashtra" },
+      "nagpur": { lat: "21.14", lon: "79.08", name: "Nagpur, Maharashtra" },
+      "mumbai": { lat: "19.07", lon: "72.87", name: "Mumbai, Maharashtra" },
+      "pune": { lat: "18.52", lon: "73.85", name: "Pune, Maharashtra" },
+      "delhi": { lat: "28.70", lon: "77.10", name: "New Delhi, India" }
+    };
+
+    const cityKey = pob.toLowerCase();
+    let lat = "20.73";
+    let lon = "77.36";
+    let displayPlace = pob;
+
+    if (fastCities[cityKey]) {
+      lat = fastCities[cityKey].lat;
+      lon = fastCities[cityKey].lon;
+      displayPlace = fastCities[cityKey].name;
+    } else {
+      // किसी नए शहर के लिए अधिकतम 1.5 सेकंड का तेज़ सर्च (ज़्यादा इंतज़ार नहीं करेगा)
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1500);
+        const osmDomain = "nominatim." + "openstreetmap.org";
+        const geoUrl = "https://" + osmDomain + "/search?q=" + encodeURIComponent(pob) + "&format=json&limit=1";
+        
+        const geoRes = await fetch(geoUrl, {
+          headers: { 'User-Agent': 'VakratundaKundaliApp/1.0' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (geoRes.ok) {
+          const geoData = await geoRes.json();
+          if (geoData && geoData.length > 0) {
+            lat = geoData[0].lat;
+            lon = geoData[0].lon;
+            displayPlace = geoData[0].display_name;
+          }
+        }
+      } catch (e) {
+        // अगर 1.5 सेकंड में जवाब न आए तो तुरंत आगे बढ़ें
+      }
+    }
+
+    // 4. संक्षिप्त और तेज़ वैदिक ज्योतिष प्रॉम्प्ट
+    const prompt = `आप वैदिक ज्योतिषाचार्य 'Vakratunda AI' हैं। आज की तारीख: ${todayStr} है।
+जातक विवरण: नाम: ${name} | जन्म तिथि: ${formattedDob} | समय: ${tob || "अज्ञात"} | स्थान: ${displayPlace} (${lat}, ${lon})
+प्रश्न: "${question}"
+
+सीधे और सटीक बुलेट पॉइंट्स में सरल हिंदी में उत्तर दें (अनावश्यक भूमिका न लिखें):
+1. **मुख्य कुंडली:** सही लग्न राशि, चंद्र राशि और जन्म नक्षत्र।
+2. **वर्तमान दशा (${todayStr} के अनुसार):** अभी चल रही महादशा और अंतर्दशा (कब से कब तक)।
+3. **प्रश्न का सीधा उत्तर:** पूछे गए सवाल का सटीक और व्यावहारिक फल।
+4. **सरल उपाय:** 2 छोटे और असरदार उपाय।`;
+
+    // 5. तेज़ मॉडल्स की सूची (सबसे तेज़ मॉडल सबसे पहले)
+    const models = [
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-3-flash-preview"
+    ];
+
+    const googleDomain = "generativelanguage." + "googleapis.com";
+    let reply = null;
     let lastError = "";
 
-    for (const url of endpoints) {
+    for (const modelName of models) {
       try {
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const apiPath = `/v1beta/models/${modelName}:generateContent?key=`;
+        const geminiUrl = "https://" + googleDomain + apiPath + apiKey;
+
+        const aiRes = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: name || "Avinash",
-            dob: dob,
-            tob: tob,
-            time: tob,
-            pob: pob,
-            place: pob,
-            question: question
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 650
+            }
           })
         });
 
-        if (response.status === 404) continue;
+        const aiData = await aiRes.json();
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "सर्वर त्रुटि");
+        if (aiRes.ok && aiData.candidates?.[0]?.content?.parts?.[0]?.text) {
+          reply = aiData.candidates[0].content.parts[0].text;
+          break;
+        } else {
+          lastError = aiData.error?.message || `${modelName} व्यस्त है`;
         }
-
-        const answerText = data.reply || data.analysis || data.result || "कोई उत्तर नहीं मिला।";
-        
-        // बोल्ड टेक्स्ट (**...**) को सुंदर HTML में बदलना
-        const formattedHtml = answerText
-          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-          .replace(/\n/g, "<br>");
-
-        resultBox.innerHTML = `
-          <div style="border-bottom: 1px solid rgba(255,215,0,0.3); padding-bottom: 10px; margin-bottom: 12px; color: #ffd700; font-size: 0.95em;">
-            <strong>नाम:</strong> ${name || "जातक"} | <strong>जन्म तिथि:</strong> ${dob} | <strong>समय:</strong> ${tob || "नहीं दिया"} | <strong>स्थान:</strong> ${pob}
-          </div>
-          <div>${formattedHtml}</div>
-        `;
-        success = true;
-        break;
       } catch (err) {
         lastError = err.message;
       }
     }
 
-    if (!success) {
-      resultBox.innerHTML = `<span style="color: #ff6b6b;">❌ त्रुटि: ${lastError || "सर्वर से संपर्क नहीं हो सका।"}</span>`;
+    if (!reply) {
+      throw new Error(`सर्वर अभी व्यस्त है (${lastError})। कृपया कुछ सेकंड बाद प्रयास करें।`);
     }
 
-    if (button) {
-      button.disabled = false;
-      button.innerText = "✨ कुंडली विश्लेषण प्राप्त करें";
-    }
-  };
+    return res.status(200).json({ reply, analysis: reply, result: reply });
 
-  if (form) {
-    form.addEventListener("submit", handleSubmit);
-  } else if (button) {
-    button.addEventListener("click", handleSubmit);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-});
+}
