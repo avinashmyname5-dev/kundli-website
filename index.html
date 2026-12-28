@@ -3,283 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vakratunda Kundali - वैदिक ज्योतिष एवं AI मार्गदर्शक</title>
+  <title>Vakratunda Kundali - फ्री कुंडली एवं AI चैट</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      background: linear-gradient(135deg, #1a0b2e 0%, #3b123b 50%, #1f0a1d 100%);
-      color: #fff;
-      min-height: 100vh;
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 540px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 215, 0, 0.28);
-      border-radius: 18px;
-      padding: 24px 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-    }
-    .header { text-align: center; margin-bottom: 22px; }
-    .header h1 { color: #ffd700; font-size: 1.75rem; margin-bottom: 6px; }
-    .header p { color: #e0c3fc; font-size: 0.92rem; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; color: #ffdf73; font-size: 0.94rem; margin-bottom: 6px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%;
-      padding: 12px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 215, 0, 0.32);
-      background: rgba(15, 5, 25, 0.8);
-      color: #fff;
-      font-size: 0.98rem;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: #ffd700; }
-    .row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 1.2fr;
-      gap: 8px;
-    }
-    textarea { resize: vertical; min-height: 85px; }
-    button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #ff9800, #ffc107);
-      color: #1a0b2e;
-      font-size: 1.06rem;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: transform 0.15s ease;
-    }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.65; cursor: not-allowed; }
-    #result {
-      display: none;
-      margin-top: 22px;
-      padding: 18px;
-      border-radius: 14px;
-      background: rgba(15, 5, 25, 0.88);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      line-height: 1.8;
-      font-size: 0.98rem;
-      color: #f5f5f5;
-    }
-    .meta-bar {
-      border-bottom: 1px solid rgba(255, 215, 0, 0.35);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      color: #ffd700;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-    .footer {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: #bfa6d6;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #160829; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .topbar { width: 100%; max-width: 550px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: #220b36; border-bottom: 1px solid #ffd700; position: sticky; top: 0; z-index: 100; }
+    .brand { font-weight: bold; color: #ffd700; font-size: 1.15rem; }
+    .top-actions { display: flex; align-items: center; gap: 10px; position: relative; }
+    .profile-btn { background: transparent; border: 1px solid #ffd700; color: #ffd700; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #ffc107; color: #160829; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dots-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid #ffd700; color: #fff; font-size: 1.1rem; cursor: pointer; }
+    .menu { display: none; position: absolute; top: 44px; right: 0; width: 220px; background: #2b0f45; border: 1px solid #ffd700; border-radius: 10px; z-index: 200; }
+    .menu div { padding: 11px 14px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+    .container { width: 100%; max-width: 530px; padding: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab { padding: 10px; border: 1px solid #ffd700; border-radius: 8px; background: transparent; color: #ffd700; font-weight: bold; cursor: pointer; }
+    .tab.active { background: #ffc107; color: #160829; }
+    .card { background: #220b36; border: 1px solid rgba(255,215,0,0.3); border-radius: 14px; padding: 16px; }
+    .fg { margin-bottom: 12px; }
+    label { display: block; color: #ffdf73; font-size: 0.88rem; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.4); background: #12051f; color: #fff; font-size: 0.95rem; }
+    .r3 { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 6px; }
+    .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #ffc107; color: #160829; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    #result { display: none; margin-top: 14px; padding: 14px; border-radius: 10px; background: #12051f; border: 1px solid #ffd700; line-height: 1.7; font-size: 0.94rem; }
+    .chat-box { height: 320px; overflow-y: auto; background: #12051f; border: 1px solid rgba(255,215,0,0.3); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { max-width: 85%; padding: 9px 12px; border-radius: 10px; font-size: 0.92rem; line-height: 1.5; }
+    .ai { align-self: flex-start; background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.3); }
+    .user { align-self: flex-end; background: #ffc107; color: #160829; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; align-items: center; justify-content: center; padding: 16px; }
+    .mbox { width: 100%; max-width: 370px; background: #220b36; border: 1px solid #ffd700; border-radius: 12px; padding: 16px; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="header">
-      <h1>🕉️ Vakratunda Kundali</h1>
-      <p>आपका व्यक्तिगत वैदिक ज्योतिष और Vakratunda AI मार्गदर्शक</p>
-    </div>
-
-    <form id="kundliForm">
-      <div class="form-group">
-        <label for="name">पूरा नाम</label>
-        <input type="text" id="name" placeholder="उदा. गणेश उपाध्याय">
+  <div class="topbar">
+    <div class="brand">🕉️ Vakratunda AI</div>
+    <div class="top-actions">
+      <div id="profArea"><button class="profile-btn" onclick="openM('loginM')">👤 लॉगिन</button></div>
+      <button class="dots-btn" onclick="toggleM()">⋮</button>
+      <div class="menu" id="dMenu">
+        <div onclick="setTab('k');toggleM()">📜 फ्री कुंडली मेकर</div>
+        <div onclick="setTab('c');toggleM()">💬 Vakratunda AI चैट</div>
+        <div onclick="openM('setM');toggleM()">⏰ समय और सेटिंग्स</div>
+        <div onclick="openM('loginM');toggleM()">👤 ईमेल / मोबाइल प्रोफ़ाइल</div>
       </div>
-
-      <div class="form-group">
-        <label>जन्म तिथि (तारीख / महीना / साल)</label>
-        <div class="row-3">
-          <select id="dobDay" required></select>
-          <select id="dobMonth" required>
-            <option value="01">जनवरी</option>
-            <option value="02">फरवरी</option>
-            <option value="03">मार्च</option>
-            <option value="04">अप्रैल</option>
-            <option value="05">मई</option>
-            <option value="06">जून</option>
-            <option value="07">जुलाई</option>
-            <option value="08" selected>अगस्त</option>
-            <option value="09">सितंबर</option>
-            <option value="10">अक्टूबर</option>
-            <option value="11">नवंबर</option>
-            <option value="12">दिसंबर</option>
-          </select>
-          <select id="dobYear" required></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>जन्म समय (घंटा / मिनट / पहर)</label>
-        <div class="row-3">
-          <select id="tobHour" required></select>
-          <select id="tobMinute" required></select>
-          <select id="tobPeriod" required>
-            <option value="सुबह">सुबह (4 से 11:59)</option>
-            <option value="दोपहर">दोपहर (12 से 3:59)</option>
-            <option value="शाम">शाम (4 से 7:59)</option>
-            <option value="रात">रात (8 से 3:59)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="pob">जन्म स्थान (शहर/गाँव)</label>
-        <input type="text" id="pob" placeholder="उदा. मुंबई, महाराष्ट्र" required>
-      </div>
-
-      <div class="form-group">
-        <label for="question">Vakratunda AI से अपना प्रश्न पूछें (वैकल्पिक)</label>
-        <textarea id="question" placeholder="उदा. अभी मेरी कौन सी महादशा और अंतर्दशा चल रही है और भविष्य कैसा रहेगा?"></textarea>
-      </div>
-
-      <button type="submit" id="submitBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
-    </form>
-
-    <div id="result"></div>
-
-    <div class="footer">
-      © 2026 Vakratunda Kundali | Powered by Vakratunda AI
     </div>
   </div>
 
-  <script>
-    // तारीख, साल, घंटा और मिनट के विकल्प अपने आप भरना
-    const daySel = document.getElementById("dobDay");
-    for (let d = 1; d <= 31; d++) {
-      const val = String(d).padStart(2, "0");
-      daySel.innerHTML += `<option value="${val}">${d} तारीख</option>`;
-    }
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" id="tk" onclick="setTab('k')">📜 फ्री कुंडली मेकर</button>
+      <button class="tab" id="tc" onclick="setTab('c')">💬 Vakratunda AI चैट</button>
+    </div>
 
-    const yearSel = document.getElementById("dobYear");
-    for (let y = 2026; y >= 1940; y--) {
-      const sel = y === 2000 ? "selected" : "";
-      yearSel.innerHTML += `<option value="${y}" ${sel}>${y}</option>`;
-    }
+    <div id="secK" class="card">
+      <form id="kForm">
+        <div class="fg"><label>पूरा नाम</label><input type="text" id="name" placeholder="उदा. गणेश उपाध्याय"></div>
+        <div class="fg"><label>जन्म तिथि</label><div class="r3"><select id="dd"></select><select id="dm"><option value="01">जनवरी</option><option value="02">फरवरी</option><option value="03">मार्च</option><option value="04">अप्रैल</option><option value="05">मई</option><option value="06">जून</option><option value="07">जुलाई</option><option value="08" selected>अगस्त</option><option value="09">सितंबर</option><option value="10">अक्टूबर</option><option value="11">नवंबर</option><option value="12">दिसंबर</option></select><select id="dy"></select></div></div>
+        <div class="fg"><label>जन्म समय</label>
+          <div class="r3" id="t12"><select id="th"></select><select id="tm"></select><select id="tp"><option value="सुबह">सुबह</option><option value="दोपहर">दोपहर</option><option value="शाम">शाम</option><option value="रात">रात</option></select></div>
+          <div class="r2" id="t24" style="display:none;"><select id="th24"></select><select id="tm24"></select></div>
+        </div>
+        <div class="fg"><label>जन्म स्थान</label><input type="text" id="pob" placeholder="उदा. मुंबई, महाराष्ट्र" required></div>
+        <div class="fg"><label>विशेष प्रश्न (वैकल्पिक)</label><textarea id="ques" rows="2" placeholder="उदा. अभी मेरी कौन सी दशा चल रही है?"></textarea></div>
+        <button type="submit" class="btn" id="sBtn">✨ कुंडली विश्लेषण प्राप्त करें</button>
+      </form>
+      <div id="result"></div>
+    </div>
 
-    const hourSel = document.getElementById("tobHour");
-    for (let h = 1; h <= 12; h++) {
-      const sel = h === 10 ? "selected" : "";
-      hourSel.innerHTML += `<option value="${h}" ${sel}>${h} बजे</option>`;
-    }
+    <div id="secC" class="card" style="display:none;">
+      <div class="chat-box" id="cBox"><div class="msg ai">🙏 नमस्कार! मैं <b>Vakratunda AI</b> हूँ। मुझसे अपना कोई भी ज्योतिष प्रश्न पूछें।</div></div>
+      <div style="display:flex;gap:6px;"><input type="text" id="cInp" placeholder="यहाँ लिखें..."><button class="btn" style="width:auto;padding:0 16px;" onclick="sendChat()">भेजें</button></div>
+    </div>
+  </div>
 
-    const minSel = document.getElementById("tobMinute");
-    for (let m = 0; m <= 59; m++) {
-      const val = String(m).padStart(2, "0");
-      minSel.innerHTML += `<option value="${val}">${val} मिनट</option>`;
-    }
+  <!-- ईमेल और मोबाइल नंबर लॉगिन मोडल -->
+  <div class="modal" id="loginM"><div class="mbox">
+    <div style="display:flex;justify-content:space-between;color:#ffd700;margin-bottom:10px;"><b>👤 प्रोफ़ाइल लॉगिन</b><span onclick="closeM('loginM')" style="cursor:pointer;">✕</span></div>
+    <div id="lOut">
+      <div class="fg"><label>आपका नाम</label><input type="text" id="lName" placeholder="गणेश उपाध्याय"></div>
+      <div class="fg"><label>ईमेल पता (Email)</label><input type="email" id="lEmail" placeholder="name@gmail.com"></div>
+      <div class="fg"><label>मोबाइल नंबर (Mobile Number)</label><input type="tel" id="lPhone" placeholder="उदा. 9876543210" maxlength="10"></div>
+      <button class="btn" onclick="saveProf()">ईमेल / मोबाइल से लॉगिन करें</button>
+    </div>
+    <div id="lIn" style="display:none;"><p id="uInfo" style="margin-bottom:12px;line-height:1.6;"></p><button class="btn" style="background:#e53935;color:#fff;" onclick="logoutProf()">लॉगआउट करें</button></div>
+  </div></div>
 
-    const form = document.getElementById("kundliForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const resultBox = document.getElementById("result");
+  <!-- सेटिंग्स मोडल -->
+  <div class="modal" id="setM"><div class="mbox">
+    <div style="display:flex;justify-content:space-between;color:#ffd700;margin-bottom:10px;"><b>⚙️ समय और सेटिंग्स</b><span onclick="closeM('setM')" style="cursor:pointer;">✕</span></div>
+    <div class="fg"><label>समय प्रारूप</label><select id="sTime" onchange="applySet()"><option value="12">सुबह / दोपहर / शाम / रात</option><option value="24">24 घंटे का समय</option></select></div>
+    <div class="fg"><label>उत्तर की शैली</label><select id="sDet" onchange="applySet()"><option value="detailed">विस्तार से</option><option value="short">संक्षिप्त</option></select></div>
+    <button class="btn" onclick="closeM('setM')">ठीक है</button>
+  </div></div>
 
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-
-      const name = document.getElementById("name").value.trim() || "गणेश उपाध्याय";
-      const day = daySel.value;
-      const month = document.getElementById("dobMonth").value;
-      const monthName = document.getElementById("dobMonth").options[document.getElementById("dobMonth").selectedIndex].text;
-      const year = yearSel.value;
-      const dob = `${year}-${month}-${day}`;
-
-      const hour12 = parseInt(hourSel.value, 10);
-      const minute = minSel.value;
-      const period = document.getElementById("tobPeriod").value;
-
-      // सुबह, दोपहर, शाम, रात को सटीक 24-घंटे के समय में बदलना
-      let hour24 = hour12;
-      if (period === "सुबह") {
-        if (hour12 === 12) hour24 = 0; // रात/भोर 12 बजे
-      } else if (period === "दोपहर") {
-        if (hour12 < 12) hour24 = hour12 + 12; // 1 से 3 दोपहर -> 13 से 15
-      } else if (period === "शाम") {
-        if (hour12 < 12) hour24 = hour12 + 12; // 4 से 7 शाम -> 16 से 19
-      } else if (period === "रात") {
-        if (hour12 >= 8 && hour12 < 12) hour24 = hour12 + 12; // रात 8 से 11 -> 20 से 23
-        else if (hour12 === 12) hour24 = 0; // रात 12 -> 00
-        else hour24 = hour12; // रात 1 से 3 -> 01 से 03
-      }
-
-      const tob24 = `${String(hour24).padStart(2, "0")}:${minute}`;
-      const displayTime = `${period} ${hour12}:${minute} बजे`;
-      const displayDob = `${parseInt(day, 10)} ${monthName} ${year}`;
-      const pob = document.getElementById("pob").value.trim();
-      const question = document.getElementById("question").value.trim();
-
-      if (!pob) {
-        resultBox.style.display = "block";
-        resultBox.innerHTML = "❌ कृपया अपना जन्म स्थान जरूर भरें।";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.innerText = "⏳ गणना हो रही है...";
-      resultBox.style.display = "block";
-      resultBox.innerHTML = "🔮 Vakratunda AI आपके ग्रहों और दशा की गणना कर रहा है, कृपया प्रतीक्षा करें...";
-
-      try {
-        const response = await fetch("/api/kundli-connect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            dob,
-            tob: tob24,
-            displayTime,
-            pob,
-            question
-          })
-        });
-
-        const rawText = await response.text();
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (err) {
-          throw new Error("सर्वर से सही डेटा नहीं मिला: " + rawText.slice(0, 80));
-        }
-
-        if (!response.ok) {
-          throw new Error(data.error || "सर्वर त्रुटि");
-        }
-
-        const answerText = data.reply || "उत्तर उपलब्ध नहीं है।";
-        const formattedHtml = answerText
-          .replace(/### (.*)/g, "<h3 style='color:#ffd700; margin-top:16px; margin-bottom:6px;'>$1</h3>")
-          .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#ffdf73;'>$1</strong>")
-          .replace(/\n/g, "<br>");
-
-        resultBox.innerHTML = `
-          <div class="meta-bar">
-            <strong>नाम:</strong> ${name} | <strong>जन्म तिथि:</strong> ${displayDob}<br>
-            <strong>जन्म समय:</strong> ${displayTime} | <strong>स्थान:</strong> ${pob}
-          </div>
-          <div>${formattedHtml}</div>
-        `;
-      } catch (error) {
-        resultBox.innerHTML = `<span style="color: #ff6b6b;">❌ त्रुटि: ${error.message}</span>`;
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "✨ कुंडली विश्लेषण प्राप्त करें";
-      }
-    });
-  </script>
-
+  <script src="app.js"></script>
 </body>
 </html>
